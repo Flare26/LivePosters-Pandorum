@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>World Poster Index</title>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet" />
+  <title>Pandorum Posters</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg:        #07080f;
@@ -12,403 +12,233 @@
       --border:    #1e2a4a;
       --accent:    #00d4ff;
       --accent2:   #7b2fff;
-      --glow:      rgba(0, 212, 255, 0.18);
       --text:      #c8d8f0;
-      --muted:     #4a5a7a;
+      --muted:     #6a7a9a;
+      --ok:        #00ff88;
+      --warn:      #ffb84d;
       --danger:    #ff4d6d;
+      --frame-ratio: 200 / 296;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+    html { scroll-behavior: smooth; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 16px;
-      min-height: 100vh;
-      overflow-x: hidden;
+      background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; font-size: 17px; line-height: 1.45;
+      min-height: 100vh; overflow-x: hidden;
     }
-
-    /* Scanline overlay */
     body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0,0,0,0.07) 2px,
-        rgba(0,0,0,0.07) 4px
-      );
-      pointer-events: none;
-      z-index: 1000;
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1000;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px);
     }
+    .bg-glow { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.12; pointer-events: none; z-index: 0; }
+    .bg-glow-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; left: -100px; }
+    .bg-glow-2 { width: 500px; height: 500px; background: var(--accent2); bottom: -100px; right: -100px; }
+    .wrap { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 48px 32px 80px; }
 
-    /* Ambient glow blobs */
-    .bg-glow {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(120px);
-      opacity: 0.12;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .bg-glow-1 {
-      width: 600px; height: 600px;
-      background: var(--accent);
-      top: -200px; left: -100px;
-    }
-    .bg-glow-2 {
-      width: 500px; height: 500px;
-      background: var(--accent2);
-      bottom: -100px; right: -100px;
-    }
-
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 48px 32px 80px;
-    }
+    a { color: var(--accent); }
+    b, strong { color: #fff; font-weight: 600; }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: rgba(0,212,255,0.08); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: #e6f4ff; white-space: nowrap; }
+    kbd { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 0.9em; background: #141a33; border: 1px solid #2a3866; border-bottom-width: 2px; padding: 0 6px; border-radius: 3px; color: #fff; white-space: nowrap; }
 
     /* ── Header ── */
-    header {
-      margin-bottom: 56px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 32px;
+    header { margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 26px; }
+    .header-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .eyebrow {
+      font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.3em; color: var(--accent); text-transform: uppercase;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
     }
-
-    .header-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .world-label {
-      font-family: 'Orbitron', monospace;
-      font-size: 10px;
-      font-weight: 400;
-      letter-spacing: 0.3em;
-      color: var(--accent);
-      text-transform: uppercase;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .world-label::before {
-      content: '';
-      display: inline-block;
-      width: 20px;
-      height: 1px;
-      background: var(--accent);
-    }
-
+    .eyebrow::before { content: ''; display: inline-block; width: 20px; height: 1px; background: var(--accent); }
     h1 {
-      font-family: 'Orbitron', monospace;
-      font-size: clamp(28px, 5vw, 52px);
-      font-weight: 900;
-      line-height: 1.05;
-      color: #fff;
-      text-shadow:
-        0 0 30px rgba(0,212,255,0.5),
-        0 0 80px rgba(0,212,255,0.2);
-      letter-spacing: -0.01em;
+      font-family: 'Orbitron', monospace; font-size: clamp(28px, 5vw, 50px); font-weight: 900; line-height: 1.05; color: #fff;
+      text-shadow: 0 0 30px rgba(0,212,255,0.5), 0 0 80px rgba(0,212,255,0.2);
     }
+    h1 span { color: var(--accent); }
+    .subtitle { margin-top: 10px; font-size: 16px; color: var(--muted); max-width: 720px; }
+    .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; max-width: 360px; }
+    .meta-label { font-family: 'Orbitron', monospace; font-size: 9px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+    .meta-value { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--accent); letter-spacing: 0.06em; }
+    .meta-sub { font-size: 13px; color: var(--muted); }
+    .meta + .meta { margin-top: 10px; }
 
-    h1 span {
-      color: var(--accent);
+    nav.jump { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+    nav.jump a {
+      font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
+      color: var(--text); border: 1px solid var(--border); padding: 6px 11px; border-radius: 2px; background: rgba(13,16,32,0.6);
     }
+    nav.jump a:hover { border-color: var(--accent); color: var(--accent); }
 
-    .subtitle {
-      margin-top: 10px;
-      font-size: 15px;
-      color: var(--muted);
-      font-weight: 300;
-      letter-spacing: 0.05em;
+    /* ── Sections ── */
+    section { margin-top: 60px; scroll-margin-top: 16px; }
+    h2 {
+      font-family: 'Orbitron', monospace; font-size: 18px; font-weight: 700; color: #fff; letter-spacing: 0.06em; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 10px;
     }
+    h2::before { content: ''; width: 4px; height: 18px; background: var(--accent); display: inline-block; }
+    .section-lead { color: var(--muted); margin-bottom: 20px; max-width: 860px; }
+    h3 { font-family: 'Orbitron', monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 22px 0 10px; }
+    h3:first-child { margin-top: 0; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 20px 22px; }
+    .panel p + p { margin-top: 10px; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 14px; }
 
-    /* Updated badge */
-    .updated-badge {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-    }
-    .updated-label {
-      font-family: 'Orbitron', monospace;
-      font-size: 9px;
-      letter-spacing: 0.2em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-    #timestamp {
-      font-family: 'Orbitron', monospace;
-      font-size: 13px;
-      color: var(--accent);
-      letter-spacing: 0.1em;
-    }
+    /* ── Banners ── */
+    .banner { border: 1px solid; border-radius: 4px; padding: 11px 15px; margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
+    .banner::before { font-family: 'Orbitron', monospace; font-size: 9px; letter-spacing: 0.12em; padding: 3px 7px; border-radius: 2px; flex-shrink: 0; margin-top: 3px; }
+    .banner.fail { border-color: rgba(255,77,109,0.5); background: rgba(255,77,109,0.08); color: #ffd0d9; font-weight: 600; }
+    .banner.fail::before { content: 'PROBLEM'; background: var(--danger); color: #000; }
+    .banner.warn { border-color: rgba(255,184,77,0.5); background: rgba(255,184,77,0.07); color: #ffe7c2; font-weight: 600; }
+    .banner.warn::before { content: 'CHECK'; background: var(--warn); color: #000; }
+    .banner.note { border-color: var(--border); background: rgba(0,212,255,0.05); }
+    .banner.note::before { content: 'NOTE'; background: rgba(0,212,255,0.2); color: var(--accent); }
+    .banner.ok { border-color: rgba(0,255,136,0.4); background: rgba(0,255,136,0.06); color: #c9ffe4; font-weight: 600; }
+    .banner.ok::before { content: 'OK'; background: var(--ok); color: #000; }
 
-    /* Stats row */
-    .stats {
-      display: flex;
-      gap: 32px;
-      margin-top: 24px;
-      flex-wrap: wrap;
+    /* ── Source switcher ── */
+    .source-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+    .source-bar .label { font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+    .seg button {
+      font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 12px; border: 0;
+      background: transparent; color: var(--text); cursor: pointer;
     }
-    .stat {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .stat-value {
-      font-family: 'Orbitron', monospace;
-      font-size: 22px;
-      font-weight: 700;
-      color: #fff;
-    }
-    .stat-value.accent {
-      color: var(--accent);
-    }
-    .stat-label {
-      font-size: 11px;
-      letter-spacing: 0.15em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
+    .seg button + button { border-left: 1px solid var(--border); }
+    .seg button.active { background: var(--accent); color: #000; font-weight: 700; }
+    .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .source-desc { font-size: 14px; color: var(--muted); flex: 1; min-width: 220px; }
+    .source-bar.local { border-color: rgba(255,184,77,0.55); }
 
-    /* ── Grid ── */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 24px;
-    }
+    /* ── Tiles ── */
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 6px; }
+    .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 14px 16px; }
+    .tile-label { font-size: 12px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+    .tile-value { font-family: 'Orbitron', monospace; font-size: 22px; font-weight: 700; color: #fff; margin-top: 4px; }
+    .tile-value small { font-size: 12px; color: var(--muted); font-weight: 400; }
+    .tile-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .tile.ok { border-color: rgba(0,255,136,0.35); } .tile.warn { border-color: rgba(255,184,77,0.5); } .tile.fail { border-color: rgba(255,77,109,0.55); }
+    .tile.ok .tile-value { color: var(--ok); } .tile.warn .tile-value { color: var(--warn); } .tile.fail .tile-value { color: var(--danger); }
+    .bar { height: 6px; background: #0a0e1c; border: 1px solid var(--border); border-radius: 3px; margin-top: 8px; position: relative; overflow: hidden; }
+    .bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+    .tile.ok .bar > span { background: var(--ok); } .tile.warn .bar > span { background: var(--warn); } .tile.fail .bar > span { background: var(--danger); }
+    .bar > i { position: absolute; top: -2px; bottom: -2px; width: 1px; background: #fff; opacity: 0.6; }
 
+    /* ── Poster grid ── */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      overflow: hidden;
-      position: relative;
-      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
-      animation: fadeUp 0.5s both;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; position: relative;
+      display: flex; flex-direction: column; transition: transform 0.3s, box-shadow 0.3s;
     }
-
-    .card:hover {
-      border-color: var(--accent);
-      transform: translateY(-4px);
-      box-shadow: 0 8px 40px rgba(0,212,255,0.12), 0 0 0 1px rgba(0,212,255,0.1);
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(0,212,255,0.10); }
+    .card.ok { border-color: rgba(0,255,136,0.45); } .card.warn { border-color: rgba(255,184,77,0.55); } .card.fail { border-color: rgba(255,77,109,0.6); }
+    .card.unused { opacity: 0.5; } .card.unused:hover { opacity: 0.9; }
+    .chip-row { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; z-index: 2; pointer-events: none; }
+    .chip {
+      font-family: 'Orbitron', monospace; font-size: 9px; letter-spacing: 0.12em; padding: 3px 7px; border-radius: 2px;
+      background: rgba(7,8,15,0.82); border: 1px solid var(--border); color: var(--text); backdrop-filter: blur(4px);
     }
-
-    /* Cards within the world-expects range */
-    .card.in-world {
-      border-color: #00ff88;
-    }
-    .card.in-world:hover {
-      border-color: #00ff88;
-      box-shadow: 0 8px 40px rgba(0,255,136,0.15), 0 0 0 1px rgba(0,255,136,0.2);
-    }
-    .card.in-world::after {
-      border-top-color: #00ff88;
-      border-right-color: #00ff88;
-    }
-    .card.in-world .slot-id {
-      background: rgba(0,255,136,0.15);
-      color: #00ff88;
-      border-color: rgba(0,255,136,0.3);
-    }
-
-    /* stagger */
-    .card:nth-child(1) { animation-delay: 0.05s }
-    .card:nth-child(2) { animation-delay: 0.10s }
-    .card:nth-child(3) { animation-delay: 0.15s }
-    .card:nth-child(4) { animation-delay: 0.20s }
-    .card:nth-child(5) { animation-delay: 0.25s }
-    .card:nth-child(6) { animation-delay: 0.30s }
-    .card:nth-child(7) { animation-delay: 0.35s }
-    .card:nth-child(8) { animation-delay: 0.40s }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Corner accent */
-    .card::after {
-      content: '';
-      position: absolute;
-      top: 0; right: 0;
-      width: 24px; height: 24px;
-      border-top: 2px solid var(--accent);
-      border-right: 2px solid var(--accent);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-    .card:hover::after { opacity: 1; }
-
-    /* Slot ID chip */
-    .slot-id {
-      position: absolute;
-      top: 10px; left: 10px;
-      font-family: 'Orbitron', monospace;
-      font-size: 9px;
-      letter-spacing: 0.15em;
-      background: rgba(0,212,255,0.15);
-      color: var(--accent);
-      border: 1px solid rgba(0,212,255,0.3);
-      padding: 3px 8px;
-      border-radius: 2px;
-      z-index: 2;
-    }
-
-    /* Oversize image warning */
-    .oversize-warn {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      font-family: 'Orbitron', monospace;
-      font-size: 9px;
-      letter-spacing: 0.08em;
-      background: rgba(255,77,109,0.15);
-      color: var(--danger);
-      border-top: 1px solid rgba(255,77,109,0.3);
-      padding: 6px 10px;
-      text-align: center;
-      z-index: 2;
-      backdrop-filter: blur(4px);
-    }
-    .card.oversize {
-      border-color: var(--danger);
-    }
-    .card.oversize:hover {
-      border-color: var(--danger);
-      box-shadow: 0 8px 40px rgba(255,77,109,0.15), 0 0 0 1px rgba(255,77,109,0.2);
-    }
-    .card.oversize::after {
-      border-top-color: var(--danger);
-      border-right-color: var(--danger);
-    }
-
-    /* Image area */
-    .card-img {
-      width: 100%;
-      aspect-ratio: 16/9;
-      object-fit: cover;
-      display: block;
-      background: #0a0e1c;
-    }
-
-    /* Placeholder when no image */
+    .chip.ok { color: var(--ok); border-color: rgba(0,255,136,0.5); } .chip.warn { color: var(--warn); border-color: rgba(255,184,77,0.6); } .chip.fail { color: var(--danger); border-color: rgba(255,77,109,0.6); }
+    .card-img, .card-img-placeholder { width: 100%; aspect-ratio: var(--frame-ratio); display: block; background: #0a0e1c; }
+    .card-img { object-fit: fill; }
     .card-img-placeholder {
-      width: 100%;
-      aspect-ratio: 16/9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: repeating-linear-gradient(
-        45deg,
-        #0a0e1c,
-        #0a0e1c 10px,
-        #0d1220 10px,
-        #0d1220 20px
-      );
-      color: var(--muted);
-      font-family: 'Orbitron', monospace;
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      flex-direction: column;
-      gap: 8px;
+      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: var(--muted);
+      background: repeating-linear-gradient(45deg, #0a0e1c, #0a0e1c 10px, #0d1220 10px, #0d1220 20px);
+      font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.2em;
     }
-    .card-img-placeholder svg {
-      opacity: 0.25;
-    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-title { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.05em; }
+    .facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px; }
+    .facts dt { color: var(--muted); }
+    .facts dd { text-align: right; font-variant-numeric: tabular-nums; }
+    .facts dd.ok { color: var(--ok); } .facts dd.warn { color: var(--warn); } .facts dd.fail { color: var(--danger); }
+    .issues { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+    .issues li { padding: 6px 8px; border-radius: 3px; border-left: 3px solid; }
+    .issues li.fail { border-color: var(--danger); background: rgba(255,77,109,0.07); }
+    .issues li.warn { border-color: var(--warn); background: rgba(255,184,77,0.06); }
+    .issues li.note { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+    .issues li .fix { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); margin-top: auto; }
+    .card-url { font-size: 11px; color: var(--muted); font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .card-body {
-      padding: 16px;
+    .btn {
+      font-family: 'Orbitron', monospace; font-size: 9px; letter-spacing: 0.12em; background: transparent; color: var(--accent);
+      border: 1px solid rgba(0,212,255,0.35); padding: 6px 10px; border-radius: 2px; cursor: pointer; transition: background 0.2s, color 0.2s;
+      flex-shrink: 0; text-decoration: none; display: inline-block; text-transform: uppercase; line-height: 1.3;
     }
+    .btn:hover { background: var(--accent); color: #000; }
+    .btn.copied { border-color: var(--ok); color: var(--ok); }
+    .btn.primary { background: var(--accent); color: #000; font-weight: 700; }
+    .btn.primary:hover { background: #fff; }
+    .btn.big { font-size: 10px; padding: 9px 14px; }
+    .btn:disabled, .btn.disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .card-title {
-      font-family: 'Orbitron', monospace;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: 0.05em;
-      margin-bottom: 10px;
-    }
+    /* ── Tables & lists ── */
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.recommended td { color: #fff; background: rgba(0,255,136,0.05); }
+    tr.recommended td:first-child { color: var(--ok); font-weight: 700; }
+    tr.current td { color: var(--warn); }
+    .rule-limit { font-family: 'Orbitron', monospace; font-size: 12px; color: #fff; white-space: nowrap; }
+    ol.steps { padding-left: 24px; display: flex; flex-direction: column; gap: 12px; }
+    ol.steps > li::marker { color: var(--accent); font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; }
+    ol.steps ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 15px; }
+    ul.tips { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    ul.tips li::marker { color: var(--accent); }
+    .formula { font-family: ui-monospace, Consolas, monospace; background: #0a0e1c; border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; margin: 10px 0; color: #e6f4ff; }
+    .callout { border-left: 3px solid var(--warn); background: rgba(255,184,77,0.06); padding: 10px 12px; border-radius: 3px; margin-top: 14px; font-size: 15px; }
+    details { border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+    details + details { margin-top: 8px; }
+    summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: #fff; list-style: none; display: flex; gap: 10px; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: '+'; font-family: 'Orbitron', monospace; color: var(--accent); width: 12px; }
+    details[open] summary::before { content: '–'; }
+    details > div { padding: 0 16px 14px 38px; color: var(--text); }
+    details > div ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
+    /* ── World diagram ── */
+    .spots { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
+    .spot-group { flex: 1; min-width: 240px; }
+    .spot-group .muted { font-size: 13px; margin-bottom: 6px; }
+    .spot-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .spot { width: 34px; aspect-ratio: var(--frame-ratio); border: 1px solid var(--border); border-radius: 2px; display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', monospace; font-size: 10px; color: var(--accent); background: #0a0e1c; }
 
-    .card-url {
-      font-size: 11px;
-      color: var(--muted);
-      font-family: monospace;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 70%;
+    /* ── Tools ── */
+    .tool { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 820px) { .tool { grid-template-columns: 1fr; } }
+    .drop {
+      border: 1px dashed var(--accent); border-radius: 4px; padding: 20px; text-align: center; color: var(--muted); cursor: pointer;
+      background: rgba(0,212,255,0.03); transition: background 0.2s;
     }
+    .drop.over, .drop:hover, .drop:focus { background: rgba(0,212,255,0.09); color: var(--text); outline: none; }
+    .drop strong { color: var(--accent); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+    .field > span { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    select { background: #0a0e1c; color: var(--text); border: 1px solid var(--border); border-radius: 3px; padding: 7px 9px; font-family: 'Rajdhani', sans-serif; font-size: 16px; }
+    select:focus { outline: 1px solid var(--accent); }
+    .radio-row { display: flex; flex-direction: column; gap: 6px; }
+    .radio-row label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; font-size: 15px; }
+    .radio-row label small { color: var(--muted); }
+    .preview-wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+    .preview-frame {
+      width: min(280px, 100%); aspect-ratio: var(--frame-ratio); background: #0a0e1c; border: 1px solid var(--border); border-radius: 3px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; color: var(--muted); font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.15em;
+    }
+    .preview-frame canvas { width: 100%; height: 100%; display: block; }
+    .compare { flex: 1; min-width: 260px; }
+    .compare td:first-child { color: var(--muted); }
+    .tool-msg { margin-top: 10px; font-size: 14px; color: var(--muted); }
+    .batch { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
 
-    .copy-btn {
-      font-family: 'Orbitron', monospace;
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid rgba(0,212,255,0.3);
-      padding: 4px 10px;
-      border-radius: 2px;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-      flex-shrink: 0;
-    }
-    .copy-btn:hover {
-      background: var(--accent);
-      color: #000;
-    }
-    .copy-btn.copied {
-      border-color: #00ff88;
-      color: #00ff88;
-    }
-
-    /* ── Footer ── */
     footer {
-      margin-top: 64px;
-      border-top: 1px solid var(--border);
-      padding-top: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+      margin-top: 64px; border-top: 1px solid var(--border); padding-top: 24px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted);
     }
-    footer p {
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-    }
-    .dot {
-      display: inline-block;
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-right: 8px;
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.3; }
-    }
+    footer a { margin-left: 14px; }
+    .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 8px; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
   </style>
 </head>
 <body>
@@ -421,182 +251,909 @@
   <header>
     <div class="header-top">
       <div>
-        <div class="world-label">VRChat World Asset Index</div>
+        <div class="eyebrow">VRChat world posters</div>
         <h1>Live Posters for <span>Pandorum</span></h1>
-        <p class="subtitle">Live poster manifest — update files in the repo to change in-world content</p>
+        <p class="subtitle">The poster images the Pandorum world downloads. Every poster is checked against VRChat's image rules and the world's memory budget, and you can check new posters on your computer before you push them.</p>
       </div>
-      <div class="updated-badge">
-        <div class="updated-label">Page Generated</div>
-        <div id="timestamp">—</div>
-      </div>
-    </div>
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-value accent" id="world-expects">—</div>
-        <div class="stat-label">World Expects</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="total-count">8</div>
-        <div class="stat-label">Total Slots</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="active-count">—</div>
-        <div class="stat-label">With Images</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="empty-count">—</div>
-        <div class="stat-label">Empty Slots</div>
+      <div>
+        <div class="meta">
+          <div class="meta-label">Last pushed</div>
+          <div class="meta-value" id="last-push">—</div>
+          <div class="meta-sub" id="last-push-msg"></div>
+        </div>
+        <div class="meta">
+          <div class="meta-label">Checked</div>
+          <div class="meta-value" id="timestamp">—</div>
+        </div>
       </div>
     </div>
+    <nav class="jump">
+      <a href="#summary">Summary</a>
+      <a href="#posters">Posters</a>
+      <a href="#update">Update posters</a>
+      <a href="#resize">Resize tool</a>
+      <a href="#design">Design guide</a>
+      <a href="#sizes">Sizes &amp; memory</a>
+      <a href="#world">How the world shows them</a>
+      <a href="#rules">VRChat rules</a>
+      <a href="#help">Troubleshooting</a>
+    </nav>
   </header>
 
-  <div class="grid" id="poster-grid"></div>
+  <!-- ── Summary ── -->
+  <section id="summary" style="margin-top:0">
+    <h2>Summary</h2>
+    <p class="section-lead">Totals cover only the posters the world shows: poster 1 up to the number in <code>postercount.txt</code>.</p>
+
+    <div class="source-bar" id="source-bar">
+      <span class="label">Checking</span>
+      <div class="seg">
+        <button id="src-live" class="active">Live site</button>
+        <button id="src-local" disabled>Your files</button>
+      </div>
+      <span class="source-desc" id="source-desc">What players get right now.</span>
+      <button class="btn" id="pick-folder">Check your files…</button>
+      <input type="file" id="folder-input" webkitdirectory directory multiple hidden />
+    </div>
+
+    <div id="banners"></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <!-- ── Posters ── -->
+  <section id="posters">
+    <h2>Posters</h2>
+    <p class="section-lead">Each image is shown stretched to the in-world frame (2.00&nbsp;m wide × 2.96&nbsp;m tall), so you see what players see. Slots above <code>postercount.txt</code> aren't downloaded by the world and are dimmed.</p>
+    <div class="grid" id="poster-grid"></div>
+  </section>
+
+  <!-- ── Update with GitHub Desktop ── -->
+  <section id="update">
+    <h2>Update posters with GitHub Desktop</h2>
+    <p class="section-lead">Posters are files in the <code>Flare26/LivePosters-Pandorum</code> repo. Changing a file and pushing it updates this site, and the world downloads the new file the next time someone joins.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>First time only</h3>
+        <ol class="steps">
+          <li>Install <a href="https://desktop.github.com" target="_blank" rel="noopener">GitHub Desktop</a> and sign in with an account that can push to the repo.</li>
+          <li><kbd>File</kbd> → <kbd>Clone repository</kbd> → pick <code>Flare26/LivePosters-Pandorum</code> → <kbd>Clone</kbd>.</li>
+          <li>Note where it was cloned. <kbd>Repository</kbd> → <kbd>Show in Explorer</kbd> (<kbd>Show in Finder</kbd> on Mac) opens the folder any time.</li>
+        </ol>
+        <h3>The repo folder</h3>
+        <table class="small">
+          <tbody>
+            <tr><td><code>LivePosters/poster1.png</code> … <code>poster20.png</code></td><td>The poster images. Only these names are used by the world.</td></tr>
+            <tr><td><code>postercount.txt</code></td><td>How many posters the world shows (1–20). <code>0</code> hides them all.</td></tr>
+            <tr><td><code>index.html</code></td><td>This page.</td></tr>
+            <tr><td><code>tools/make_posters.py</code></td><td>Optional script that resizes a whole folder of artwork at once.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout"><b>Everything in the repo is public on this site.</b> Keep source files (PSDs, full-size artwork) somewhere else, or in the <code>source/</code> folder, which is set up so Git ignores it.</div>
+      </div>
+
+      <div class="panel">
+        <h3>Each time you change posters</h3>
+        <ol class="steps">
+          <li><b>Pull first.</b> In GitHub Desktop click <kbd>Fetch origin</kbd>, then <kbd>Pull origin</kbd> if it appears, so you start from the latest files.</li>
+          <li><b>Make the images</b> at the frame shape and the recommended size, <code>692 × 1024</code> PNG. The <a href="#resize">resize tool</a> does this for you.</li>
+          <li><b>Put them in the folder.</b> Save them into <code>LivePosters/</code> as <code>poster1.png</code>, <code>poster2.png</code>… replacing the old files. Keep the numbers in a row with no gaps.</li>
+          <li><b>Set the count.</b> Open <code>postercount.txt</code> in Notepad and type the number of posters (just the number, e.g. <code>12</code>). Save.</li>
+          <li><b>Check before pushing.</b> Click <a href="#summary">Check your files…</a> at the top of this page and choose the repo folder. Every shown poster should say <span style="color:var(--ok)">OK</span>.</li>
+          <li><b>Commit.</b> In GitHub Desktop, the <kbd>Changes</kbd> tab lists the files you changed.
+            <ul>
+              <li>Tick only the posters and <code>postercount.txt</code>. Untick anything you didn't mean to change.</li>
+              <li>Type a summary such as <em>Posters for Friday event</em>, then click <kbd>Commit to main</kbd>.</li>
+            </ul>
+          </li>
+          <li><b>Push.</b> Click <kbd>Push origin</kbd>. GitHub Pages republishes the site, usually within a minute or two (watch the repo's <a href="https://github.com/Flare26/LivePosters-Pandorum/actions" target="_blank" rel="noopener">Actions</a> tab).</li>
+          <li><b>Confirm.</b> Refresh this page (files can be cached for up to 10 minutes). <em>Last pushed</em> at the top shows your commit. Players see the new posters after they join or rejoin.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Resize tool ── -->
+  <section id="resize">
+    <h2>Resize tool</h2>
+    <p class="section-lead">Turns any image into a poster at the frame shape and a safe size, as a PNG. It runs in your browser; nothing is uploaded. Use <em>Resize</em> on a poster card to load an existing poster, or resize every shown poster at once below.</p>
+    <div class="panel">
+      <div class="tool">
+        <div>
+          <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an image">
+            <strong>Choose an image</strong> or drop it here<br><small id="drop-name">PNG, JPG, WebP or GIF</small>
+          </div>
+          <input type="file" id="file" accept="image/*" hidden />
+          <div class="field"><span>Size</span><div class="radio-row" id="size-options"></div></div>
+          <div class="field">
+            <span>Fit to the frame</span>
+            <select id="fit">
+              <option value="contain-blur">Whole image, blurred edges</option>
+              <option value="contain-black">Whole image, black edges</option>
+              <option value="cover">Crop to fill the frame</option>
+              <option value="stretch">Stretch to the frame</option>
+            </select>
+          </div>
+          <div class="field" id="gravity-field" hidden>
+            <span>Keep this part when cropping</span>
+            <select id="gravity">
+              <option value="center">Centre</option>
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </div>
+          <div class="field"><span>Save as</span><select id="slot"></select></div>
+        </div>
+
+        <div class="preview-wrap">
+          <div class="preview-frame" id="preview">NO IMAGE</div>
+          <div class="compare">
+            <table>
+              <thead><tr><th></th><th class="num">Original</th><th class="num">Resized</th></tr></thead>
+              <tbody>
+                <tr><td>Pixels</td><td class="num" id="cmp-src-px">—</td><td class="num" id="cmp-out-px">—</td></tr>
+                <tr><td>VRAM in-world</td><td class="num" id="cmp-src-vram">—</td><td class="num" id="cmp-out-vram">—</td></tr>
+                <tr><td>File size</td><td class="num" id="cmp-src-file">—</td><td class="num" id="cmp-out-file">—</td></tr>
+                <tr><td>Shape</td><td class="num" id="cmp-src-shape">—</td><td class="num" id="cmp-out-shape">—</td></tr>
+              </tbody>
+            </table>
+            <div class="tool-msg" id="tool-msg">Choose an image to start.</div>
+            <div class="btn-row" style="margin-top:14px">
+              <a class="btn primary big disabled" id="download">Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="batch">
+        <h3>Resize all shown posters</h3>
+        <p class="small">Uses the size and fit chosen above. Posters that already match the frame shape are only resized, never cropped or given edges. Each file downloads as <code>posterN.png</code>; your browser may ask once to allow several downloads. Then copy them into <code>LivePosters/</code> in the repo folder, replacing the old ones.</p>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn big" id="batch-btn" disabled>Resize all shown posters</button>
+          <span class="small muted" id="batch-msg"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Design guide ── -->
+  <section id="design">
+    <h2>Design guide</h2>
+    <p class="section-lead">Posters hang on walls in a dark world and are usually seen from a few metres away in a headset. These keep them readable and cheap.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>Shape and size</h3>
+        <ul class="tips">
+          <li>Width to height <b>1 : 1.48</b>, the same as the 2.00&nbsp;m × 2.96&nbsp;m frame. Design at <code>2000 × 2960</code>, export at <code>692 × 1024</code>.</li>
+          <li>Phone-size 9:16 exports (1080 × 1920) are the wrong shape: they show 20% wider than drawn, and use 2.8× the memory.</li>
+          <li>Keep logos and text at least 3% in from every edge.</li>
+        </ul>
+        <h3>Text</h3>
+        <ul class="tips">
+          <li>Make the smallest important text at least <b>1/30 of the poster height</b> (about 35&nbsp;px on a 1024&nbsp;px export, about 10&nbsp;cm in the world).</li>
+          <li>Use bold, simple fonts. Thin script fonts blur in a headset.</li>
+          <li>Put strong contrast behind text: light text on a dark panel, or the reverse.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Colour and brightness</h3>
+        <ul class="tips">
+          <li>Posters glow: they show at full brightness whatever the lighting, and the world's bloom makes bright areas glow more. Large pure-white areas glare at night, so prefer darker backgrounds.</li>
+          <li>Export in <b>sRGB</b>. Phone and Mac exports in Display&nbsp;P3 can look washed out or shifted. The resize tool and <code>make_posters.py</code> output sRGB.</li>
+          <li>No transparency: see-through areas show hidden colours. Flatten onto a background colour.</li>
+        </ul>
+        <h3>File</h3>
+        <ul class="tips">
+          <li>PNG, named <code>posterN.png</code>. Aim for under 1&nbsp;MB.</li>
+          <li>To shrink a file without changing its pixel size, run it through <a href="https://squoosh.app" target="_blank" rel="noopener">Squoosh</a> (OxiPNG; try <em>Reduce palette</em> on flat artwork).</li>
+          <li>Animated GIFs don't animate: only the first frame is used.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Sizes ── -->
+  <section id="sizes">
+    <h2>Sizes &amp; memory</h2>
+    <p class="section-lead">Memory (VRAM) is what makes too many big posters a problem: every player keeps every shown poster in memory for the whole visit, on top of the world itself. Quest players have the least to spare.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>How VRAM is worked out</h3>
+        <p>VRChat stores downloaded pictures uncompressed: 4 bytes per pixel on the graphics card. The world also makes smaller copies (mipmaps) so posters don't shimmer from a distance, which adds a third.</p>
+        <div class="formula">VRAM = width × height × 4 bytes × 4/3</div>
+        <p><b>File size doesn't change VRAM.</b> A 300&nbsp;KB file and a 3&nbsp;MB file with the same pixel size use the same memory in the world. Resizing is the fix for memory; compressing is the fix for download size.</p>
+        <p>The budget used on this page is <span id="budget-text">—</span> for all shown posters together, which is about 20 posters at the recommended size.</p>
+      </div>
+      <div class="panel">
+        <h3>Poster sizes</h3>
+        <table id="size-table">
+          <thead><tr><th>Size</th><th class="num">Pixels</th><th class="num">VRAM each</th><th class="num">15 posters</th><th class="num">20 posters</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="tool-msg">1024&nbsp;px tall is about what a headset can resolve on a poster from 3&nbsp;m away, so larger sizes mostly cost memory without looking sharper.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── World ── -->
+  <section id="world">
+    <h2>How the world shows posters</h2>
+    <p class="section-lead">How the Pandorum world uses these files (current world settings).</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>Spots</h3>
+        <p>The world has <b>15 poster spots</b> and <b>20 poster slots</b> (<code>poster1.png</code> to <code>poster20.png</code>).</p>
+        <div class="spots">
+          <div class="spot-group"><div class="muted">Spawn Cave: 7 spots</div><div class="spot-row" id="spots-cave"></div></div>
+          <div class="spot-group"><div class="muted">Around the clearing: 8 spots</div><div class="spot-row" id="spots-clearing"></div></div>
+        </div>
+        <h3>Rotation</h3>
+        <p>Every 60 seconds each poster moves to the next spot, so every poster passes through every spot.</p>
+        <ul class="tips" style="margin-top:8px">
+          <li><b>Fewer than 15 posters:</b> they repeat to fill all 15 spots. Repeats share one download and one copy in memory.</li>
+          <li><b>Exactly 15:</b> one poster per spot.</li>
+          <li><b>16 to 20:</b> the extra posters wait out of sight and rotate in.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Loading</h3>
+        <ol class="steps">
+          <li>When a player joins, the world reads <code>postercount.txt</code>. Posters stay hidden until it loads, and stay hidden if it's <code>0</code> or not a number. If it can't be downloaded, the world tries again every 60 seconds.</li>
+          <li>The world then asks for posters 1 up to that number. VRChat downloads one image every 5 seconds for the whole world, in random order, so the last of 15 posters can take over a minute.</li>
+          <li>If a poster fails to load, the world tries again later, waiting longer each time (up to 10 minutes).</li>
+          <li>Posters are downloaded once per visit. New files reach a player when they join or rejoin.</li>
+        </ol>
+        <h3>Players' poster setting</h3>
+        <p>Players can turn posters off for themselves with <b>Posters</b> in the Summon Menu. It's on by default.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Rules ── -->
+  <section id="rules">
+    <h2>VRChat image rules</h2>
+    <p class="section-lead">From VRChat's <a href="https://creators.vrchat.com/worlds/udon/image-loading/" target="_blank" rel="noopener">Image Loading</a> and <a href="https://creators.vrchat.com/worlds/udon/external-urls/" target="_blank" rel="noopener">External URLs</a> docs. Breaking a hard limit means the poster doesn't load at all.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Rule</th><th>Limit</th><th>What happens</th><th>Checked here</th></tr></thead>
+        <tbody>
+          <tr><td>Image size</td><td class="rule-limit">2048 × 2048 px max</td><td>Larger images fail to download. The poster stays blank.</td><td>Yes, per poster</td></tr>
+          <tr><td>Download buffer</td><td class="rule-limit">32 MB max</td><td>Larger files, or images that decode to more than 32&nbsp;MB, fail.</td><td>Yes, per poster</td></tr>
+          <tr><td>Download speed</td><td class="rule-limit">1 image / 5 s</td><td>Shared by the whole world, including other image downloads. Requests queue and load in random order.</td><td>Load time in the summary</td></tr>
+          <tr><td>Link type</td><td class="rule-limit">Direct link</td><td>The URL must return the image itself. Redirects fail.</td><td>Yes, each URL is loaded</td></tr>
+          <tr><td>Allowed hosts</td><td class="rule-limit">VRChat's list</td><td><code>*.github.io</code> is on the list, so this site works for everyone. Hosts that aren't on it (including <code>raw.githubusercontent.com</code>) only load for players who turned on <em>Allow Untrusted URLs</em>.</td><td>—</td></tr>
+          <tr><td>Memory</td><td class="rule-limit">Uncompressed</td><td>Downloaded images are stored as plain RGBA/RGB textures, so memory depends on pixel size, not file size.</td><td>Yes, per poster and total</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── Troubleshooting ── -->
+  <section id="help">
+    <h2>Troubleshooting</h2>
+    <p class="section-lead">Common problems and what to check.</p>
+    <details>
+      <summary>A poster is blank in the world</summary>
+      <div><ul>
+        <li>Find its card above. <span style="color:var(--danger)">Won't load</span> says why (too big, missing file, not a readable image).</li>
+        <li>Check <code>postercount.txt</code> covers it: poster 12 only shows if the count is 12 or more.</li>
+        <li>Give it time: with VRChat's one-image-every-5-seconds limit, the last posters can take a minute or more after joining.</li>
+        <li>The player may have turned <b>Posters</b> off in the Summon Menu.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>No posters show at all</summary>
+      <div><ul>
+        <li><code>postercount.txt</code> is <code>0</code>, empty, or has something other than a number in it. The summary at the top says which.</li>
+        <li>The site isn't published: check the repo's <a href="https://github.com/Flare26/LivePosters-Pandorum/actions" target="_blank" rel="noopener">Actions</a> tab for a failed deployment.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>I pushed, but the world still shows the old poster</summary>
+      <div><ul>
+        <li>Check that the push went through: <em>Last pushed</em> at the top of this page should show your commit, and GitHub Desktop shouldn't still offer <kbd>Push origin</kbd>.</li>
+        <li>Publishing takes a minute or two, and files can be cached for up to 10 minutes.</li>
+        <li>Posters load once per visit: rejoin the instance.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>A poster looks stretched or squashed</summary>
+      <div>It's the wrong shape. Its card shows by how much. Load it in the <a href="#resize">resize tool</a> and pick blurred edges, black edges, or crop.</div>
+    </details>
+    <details>
+      <summary>A poster looks blurry</summary>
+      <div><ul>
+        <li>Check it's at least 768&nbsp;px tall. Below that it looks soft up close.</li>
+        <li>Small or thin text blurs in a headset at any size: see the <a href="#design">design guide</a>.</li>
+        <li>Going above 1024&nbsp;px tall rarely helps from normal viewing distance and costs memory.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Colours look different in the world</summary>
+      <div>Export in sRGB. Images saved in Display&nbsp;P3 (common from phones and Macs) shift colour. Running them through the resize tool converts them to sRGB.</div>
+    </details>
+    <details>
+      <summary>Quest players lag or crash where the posters are</summary>
+      <div>Check <em>VRAM per player</em> in the summary. Resize every poster to <code>692 × 1024</code> (or <code>519 × 768</code> for busy events) and show only as many as you need.</div>
+    </details>
+    <details>
+      <summary>GitHub Desktop lists files I didn't change</summary>
+      <div>Untick them in the <kbd>Changes</kbd> tab before committing, then right-click → <kbd>Discard changes</kbd> if you don't want them. Only posters and <code>postercount.txt</code> should normally change.</div>
+    </details>
+    <details>
+      <summary>Push is rejected</summary>
+      <div>Someone else pushed first. Click <kbd>Fetch origin</kbd>, then <kbd>Pull origin</kbd>, then push again. If two people changed the same poster, GitHub Desktop asks which version to keep.</div>
+    </details>
+  </section>
 
   <footer>
-    <p><span class="dot"></span>Images are fetched live — refresh to see latest uploads</p>
-    <p>github.com / your-username / your-repo</p>
+    <p><span class="dot"></span>Refresh to check the latest files</p>
+    <p>
+      <a href="https://github.com/Flare26/LivePosters-Pandorum" target="_blank" rel="noopener">Repo</a>
+      <a href="https://github.com/Flare26/LivePosters-Pandorum/actions" target="_blank" rel="noopener">Deployments</a>
+      <a href="https://creators.vrchat.com/worlds/udon/image-loading/" target="_blank" rel="noopener">VRChat image loading docs</a>
+    </p>
   </footer>
 
 </div>
 
 <script>
-  // ── CONFIG ─────────────────────────────────────────────────────────────────
-  const BASE_URL = 'https://Flare26.github.io/LivePosters-Pandorum';
+  // ── Settings ──────────────────────────────────────────────────────────────
+  // URL the world uses (copied by "Copy URL"). Must match the URLs set in Unity.
+  const LIVE_BASE = 'https://Flare26.github.io/LivePosters-Pandorum';
+  const REPO_API = 'https://api.github.com/repos/Flare26/LivePosters-Pandorum';
 
-  // The world reads this file to know how many posters to pull from the pool.
-  // Store a plain number (e.g. "6") in postercount.txt at the repo root.
-  const POSTER_COUNT_FILE = `${BASE_URL}/postercount.txt`;
+  // Opened from a local web server inside the repo? Then read files from there.
+  const IS_SERVED_LOCALLY = location.protocol.startsWith('http') && !location.hostname.endsWith('github.io');
+  const DATA_BASE = IS_SERVED_LOCALLY ? new URL('.', location.href).href.replace(/\/$/, '') : LIVE_BASE;
 
-  const POSTERS = [
-    { id: 'POSTER-01', file: 'LivePosters/poster1.png',  label: 'Poster 1' },
-    { id: 'POSTER-02', file: 'LivePosters/poster2.png',  label: 'Poster 2' },
-    { id: 'POSTER-03', file: 'LivePosters/poster3.png',  label: 'Poster 3' },
-    { id: 'POSTER-04', file: 'LivePosters/poster4.png',  label: 'Poster 4' },
-    { id: 'POSTER-05', file: 'LivePosters/poster5.png',  label: 'Poster 5' },
-    { id: 'POSTER-06', file: 'LivePosters/poster6.png',  label: 'Poster 6' },
-    { id: 'POSTER-07', file: 'LivePosters/poster7.png',  label: 'Poster 7' },
-    { id: 'POSTER-08', file: 'LivePosters/poster8.png',  label: 'Poster 8' },
-    { id: 'POSTER-09', file: 'LivePosters/poster9.png',  label: 'Poster 9' },
-    { id: 'POSTER-10', file: 'LivePosters/poster10.png', label: 'Poster 10' },
-    { id: 'POSTER-11', file: 'LivePosters/poster11.png', label: 'Poster 11' },
-    { id: 'POSTER-12', file: 'LivePosters/poster12.png', label: 'Poster 12' },
-    { id: 'POSTER-13', file: 'LivePosters/poster13.png', label: 'Poster 13' },
-    { id: 'POSTER-14', file: 'LivePosters/poster14.png', label: 'Poster 14' },
-    { id: 'POSTER-15', file: 'LivePosters/poster15.png', label: 'Poster 15' },
-    { id: 'POSTER-16', file: 'LivePosters/poster16.png', label: 'Poster 16' },
-    { id: 'POSTER-17', file: 'LivePosters/poster17.png', label: 'Poster 17' },
-    { id: 'POSTER-18', file: 'LivePosters/poster18.png', label: 'Poster 18' },
-    { id: 'POSTER-19', file: 'LivePosters/poster19.png', label: 'Poster 19' },
-    { id: 'POSTER-20', file: 'LivePosters/poster20.png', label: 'Poster 20' },
+  const SLOTS = 20;                      // poster1.png .. poster20.png
+  const SPOTS_CAVE = 7, SPOTS_CLEARING = 8;
+  const WORLD_SPOTS = SPOTS_CAVE + SPOTS_CLEARING;
+  const FRAME_W = 2.00, FRAME_H = 2.96;  // metres, measured from the poster quad in the scene
+  const ASPECT = FRAME_W / FRAME_H;      // width / height
+  const MB = 1024 * 1024;
+
+  const LIMIT = {
+    maxSide: 2048,           // VRChat: larger images fail
+    maxBytes: 32 * MB,       // VRChat: input/output buffers
+    secondsPerImage: 5,      // VRChat: one image every 5 s for the whole world
+    shapeTolerance: 0.03,    // under 3% stretch isn't noticeable
+  };
+  const BUDGET = {
+    posterVram: 4 * MB,      // 692x1024 is 3.6 MB
+    totalVramWarn: 80 * MB,  // about 20 posters at the recommended size
+    totalVramFail: 150 * MB,
+    fileWarn: 1 * MB,
+    fileFail: 3 * MB,
+    minHeight: 768,          // below this, posters look soft up close
+  };
+  const SIZES = [
+    { name: 'Light',           h: 768,  note: 'busy events, many Quest players' },
+    { name: 'Recommended',     h: 1024, note: 'sharp from normal viewing distance', recommended: true },
+    { name: 'Sharp',           h: 1280, note: 'only if people stand right at the poster' },
+    { name: 'Largest allowed', h: 2048, note: 'VRChat limit; avoid', maxOnly: true },
   ];
-  // ───────────────────────────────────────────────────────────────────────────
+  // ──────────────────────────────────────────────────────────────────────────
 
-  // Fetch the world-expected poster count from postercount.txt
-  fetch(POSTER_COUNT_FILE)
-    .then(r => r.ok ? r.text() : Promise.reject())
-    .then(txt => {
-      const n = parseInt(txt.trim(), 10);
-      document.getElementById('world-expects').textContent = isNaN(n) ? '—' : n;
-      if (!isNaN(n)) highlightInWorldCards(n);
-    })
-    .catch(() => {
-      document.getElementById('world-expects').textContent = '—';
-    });
+  const $ = id => document.getElementById(id);
+  const vram = (w, h) => w * h * 4 * 4 / 3;
+  const widthFor = h => Math.round(h * ASPECT);
+  const fmtMB = b => (b / MB >= 10 ? (b / MB).toFixed(0) : (b / MB).toFixed(1)) + ' MB';
+  const fmtFile = b => b >= MB ? (b / MB).toFixed(2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  const posterUrl = (base, n) => `${base}/LivePosters/poster${n}.png`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const REC_H = SIZES.find(s => s.recommended).h, REC_W = widthFor(REC_H);
+  const fmtTime = s => s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`;
 
-  function highlightInWorldCards(count) {
-    const cards = document.querySelectorAll('#poster-grid .card');
-    cards.forEach((card, i) => {
-      if (i < count) card.classList.add('in-world');
-    });
+  function shapeInfo(w, h) {
+    const diff = ASPECT / (w / h) - 1;       // >0: shown wider than drawn
+    if (Math.abs(diff) <= LIMIT.shapeTolerance) return { ok: true, text: 'Matches frame' };
+    const pct = Math.round(Math.abs(diff) * 100);
+    return { ok: false, text: diff > 0 ? `Shown ${pct}% wider` : `Shown ${pct}% narrower` };
   }
 
-  function buildGrid() {
-    const grid = document.getElementById('poster-grid');
+  function sniffFormat(b) {
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return { type: 'PNG', colorType: b[25] };
+    if (b[0] === 0xFF && b[1] === 0xD8) return { type: 'JPEG' };
+    if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return { type: 'GIF' };
+    if (b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return { type: 'WebP' };
+    return { type: 'unknown' };
+  }
 
-    POSTERS.forEach(p => {
-      const url = `${BASE_URL}/${p.file}`;
+  // True if any pixel is noticeably see-through (checked on a small copy).
+  function hasTransparency(bmp) {
+    const s = Math.min(1, 160 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * s));
+    c.height = Math.max(1, Math.round(bmp.height * s));
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
+    return false;
+  }
 
-      const card = document.createElement('div');
-      card.className = 'card';
+  async function inspectBlob(blob) {
+    const format = sniffFormat(new Uint8Array(await blob.slice(0, 64).arrayBuffer()));
+    let bmp;
+    try { bmp = await createImageBitmap(blob, { colorSpaceConversion: 'default' }); }
+    catch { return { bytes: blob.size, format, undecodable: true }; }
+    const opaqueFormat = format.type === 'JPEG' || (format.type === 'PNG' && (format.colorType === 0 || format.colorType === 2));
+    return { bytes: blob.size, format, w: bmp.width, h: bmp.height, bmp, transparent: opaqueFormat ? false : hasTransparency(bmp) };
+  }
 
-      // Try to load image; fall back to placeholder
-      const img = new Image();
-      img.className = 'card-img';
-      img.alt = p.label;
+  // Grade one poster. fail = won't load, warn = loads but should be fixed, note = info only.
+  function evaluate(p) {
+    const issues = [];
+    const add = (level, text, fix) => issues.push({ level, text, fix });
+    if (p.missing) { add('fail', p.missingText, `Add LivePosters/poster${p.slot}.png, or lower postercount.txt.`); return issues; }
+    if (p.error) { add('fail', 'Couldn\'t download the file.', p.error); return issues; }
+    if (p.undecodable) { add('fail', 'Not a readable image.', 'Re-export it as a PNG.'); return issues; }
 
-      const placeholder = document.createElement('div');
-      placeholder.className = 'card-img-placeholder';
-      placeholder.innerHTML = `
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
-          <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
-          <polyline points="21 15 16 10 5 21"/>
-        </svg>
-        NO IMAGE`;
+    const { w, h, bytes } = p;
+    const tooBig = w > LIMIT.maxSide || h > LIMIT.maxSide;
+    if (tooBig) add('fail', `${w}×${h} is over VRChat's 2048 px limit. It won't load.`, `Resize to ${REC_W}×${REC_H}.`);
+    if (bytes > LIMIT.maxBytes) add('fail', `File is ${fmtFile(bytes)}, over VRChat's 32 MB limit. It won't load.`, `Resize to ${REC_W}×${REC_H}.`);
+    const shape = shapeInfo(w, h);
+    if (!shape.ok) add('warn', `Wrong shape: ${shape.text.toLowerCase()} than drawn.`, `Make it 1 : 1.48, e.g. ${REC_W}×${REC_H}. The resize tool can add edges or crop.`);
+    const v = vram(w, h);
+    if (!tooBig && v > BUDGET.posterVram) add('warn', `Uses ${fmtMB(v)} of VRAM per player.`, `At ${REC_W}×${REC_H} it would use ${fmtMB(vram(REC_W, REC_H))}.`);
+    if (bytes > BUDGET.fileWarn && bytes <= LIMIT.maxBytes) add('warn', `Large download: ${fmtFile(bytes)} per player per visit.`, 'Aim for under 1 MB: resize it, then run it through Squoosh.');
+    if (p.transparent) add('warn', 'Has see-through areas.', 'The poster shader ignores transparency, so hidden colours show. Flatten onto a background.');
+    if (h < BUDGET.minHeight) add('note', `Only ${h} px tall; may look soft up close.`, `${REC_H} px tall is the recommended size.`);
+    if (p.format.type !== 'PNG') add('note', `This is ${p.format.type} data with a .png name.`, 'Save it as a real PNG to be safe.');
+    return issues;
+  }
+  const worst = issues => issues.some(i => i.level === 'fail') ? 'fail' : issues.some(i => i.level === 'warn') ? 'warn' : 'ok';
 
-      img.onload  = () => {
-        if (img.naturalWidth > 2048 || img.naturalHeight > 2048) {
-          const warn = document.createElement('div');
-          warn.className = 'oversize-warn';
-          warn.textContent = `EXCEEDS 2048×2048 — ${img.naturalWidth}×${img.naturalHeight} will fail in VRChat`;
-          card.classList.add('oversize');
-          card.appendChild(warn);
-        }
-        updateCounts();
-      };
-      img.onerror = () => {
-        img.replaceWith(placeholder);
-        updateCounts();
-      };
-      img.src = url;
+  // ── Data sources ──────────────────────────────────────────────────────────
+  async function loadLive() {
+    const count = await (async () => {
+      try {
+        const r = await fetch(`${DATA_BASE}/postercount.txt`, { cache: 'no-cache' });
+        if (!r.ok) return { error: `HTTP ${r.status}` };
+        return parseCount(await r.text());
+      } catch (e) { return { error: e.message || String(e) }; }
+    })();
+    const posters = await Promise.all(Array.from({ length: SLOTS }, async (_, i) => {
+      const slot = i + 1;
+      try {
+        const r = await fetch(posterUrl(DATA_BASE, slot), { cache: 'no-cache' });
+        if (!r.ok) return { slot, missing: true, missingText: r.status === 404 ? 'File not found on the site.' : `Couldn't download it (HTTP ${r.status}).` };
+        const blob = await r.blob();
+        return { slot, blob, ...(await inspectBlob(blob)) };
+      } catch (e) { return { slot, error: e.message || String(e) }; }
+    }));
+    return { count, posters, label: IS_SERVED_LOCALLY ? `Files served from ${DATA_BASE}` : 'What players get right now.' };
+  }
 
-      card.innerHTML = `
-        <div class="slot-id">${p.id}</div>
-        <div class="card-body">
-          <div class="card-title">${p.label}</div>
-          <div class="card-footer">
-            <div class="card-url">${p.file}</div>
-            <button class="copy-btn" data-url="${url}">COPY URL</button>
+  function parseCount(text) {
+    const raw = text.trim();
+    if (!/^\d+$/.test(raw)) return { error: raw ? `"${raw.slice(0, 20)}" isn't a whole number` : 'the file is empty', raw };
+    return { value: parseInt(raw, 10), raw };
+  }
+
+  // Files chosen with "Check your files…" (a folder) or dropped on the page.
+  async function loadLocal(files, folderName) {
+    const usable = files.filter(f => !/(^|\/)\.git\//.test(f.path));
+    const inLivePosters = usable.filter(f => /(^|\/)LivePosters\/poster\d+\.png$/i.test(f.path));
+    const posterFiles = inLivePosters.length ? inLivePosters : usable.filter(f => /(^|\/)poster\d+\.png$/i.test(f.path));
+    const bySlot = {};
+    for (const f of posterFiles) {
+      const n = parseInt(f.path.match(/poster(\d+)\.png$/i)[1], 10);
+      if (n >= 1 && n <= SLOTS && !bySlot[n]) bySlot[n] = f.file;
+    }
+    const countFile = usable.filter(f => /(^|\/)postercount\.txt$/i.test(f.path)).sort((a, b) => a.path.length - b.path.length)[0];
+    let count, countFromLive = false;
+    if (countFile) count = parseCount(await countFile.file.text());
+    else { count = live ? live.count : { error: 'not included' }; countFromLive = true; }
+
+    const posters = await Promise.all(Array.from({ length: SLOTS }, async (_, i) => {
+      const slot = i + 1, file = bySlot[slot];
+      if (!file) return { slot, missing: true, missingText: 'Not in the folder you chose.' };
+      return { slot, blob: file, ...(await inspectBlob(file)) };
+    }));
+    const found = Object.keys(bySlot).length;
+    return {
+      count, posters, countFromLive, local: true,
+      label: `${plural(found, 'poster')} from ${folderName || 'your files'}${countFromLive ? '; postercount.txt not included, so the live value is used' : ''}. Not pushed yet.`,
+    };
+  }
+
+  // Walk dropped folders (skips .git).
+  async function filesFromDrop(dt) {
+    const out = [];
+    const entries = Array.from(dt.items || []).map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+    if (!entries.length) return Array.from(dt.files).map(f => ({ path: f.name, file: f }));
+    async function walk(entry, prefix) {
+      if (entry.isFile) {
+        const file = await new Promise((res, rej) => entry.file(res, rej));
+        out.push({ path: prefix + entry.name, file });
+      } else if (entry.isDirectory && entry.name !== '.git' && entry.name !== 'node_modules') {
+        const reader = entry.createReader();
+        let batch;
+        do {
+          batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+          for (const e of batch) await walk(e, prefix + entry.name + '/');
+        } while (batch.length);
+      }
+    }
+    for (const e of entries) await walk(e, '');
+    return out;
+  }
+
+  // ── Rendering ─────────────────────────────────────────────────────────────
+  let live = null, localResult = null, current = null;
+  const objectUrls = [];
+
+  function renderCard(p, shown, countValue) {
+    p.issues = evaluate(p);
+    p.level = worst(p.issues);
+    const liveUrl = posterUrl(LIVE_BASE, p.slot);
+    const card = document.createElement('div');
+    card.className = `card ${shown ? p.level : 'unused'}`;
+    const status = { ok: 'OK', warn: 'Needs fixing', fail: 'Won\'t load' }[p.level];
+
+    let media;
+    if (p.bmp) {
+      const url = URL.createObjectURL(p.blob);
+      objectUrls.push(url);
+      media = `<img class="card-img" alt="Poster ${p.slot}" src="${url}">`;
+    } else {
+      media = `<div class="card-img-placeholder"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="opacity:.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>${p.missing ? 'NO FILE' : 'NO IMAGE'}</div>`;
+    }
+
+    let facts = '';
+    if (p.bmp) {
+      const shape = shapeInfo(p.w, p.h), v = vram(p.w, p.h);
+      const pxCls = p.w > LIMIT.maxSide || p.h > LIMIT.maxSide ? 'fail' : '';
+      facts = `<dl class="facts">
+        <dt>Pixels</dt><dd class="${pxCls}">${p.w} × ${p.h}</dd>
+        <dt>VRAM in-world</dt><dd class="${v > BUDGET.posterVram ? 'warn' : 'ok'}">${pxCls ? '—' : fmtMB(v)}</dd>
+        <dt>File size</dt><dd class="${p.bytes > LIMIT.maxBytes ? 'fail' : p.bytes > BUDGET.fileWarn ? 'warn' : 'ok'}">${fmtFile(p.bytes)}</dd>
+        <dt>Shape</dt><dd class="${shape.ok ? 'ok' : 'warn'}">${shape.text}</dd>
+      </dl>`;
+    }
+    const issues = shown ? p.issues : p.issues.filter(i => i.level !== 'note' && !p.missing);
+    const list = issues.length ? `<ul class="issues">${issues.map(i => `<li class="${i.level}"><b>${esc(i.text)}</b><span class="fix">${esc(i.fix)}</span></li>`).join('')}</ul>` : '';
+    const notShown = shown ? '' : `<div class="small muted">Not downloaded by the world: <code>postercount.txt</code> is ${countValue ?? '—'}.</div>`;
+
+    card.innerHTML = `
+      <div class="chip-row"><span class="chip">POSTER ${String(p.slot).padStart(2, '0')}</span>${shown ? `<span class="chip ${p.level}">${status}</span>` : '<span class="chip">Not shown</span>'}</div>
+      ${media}
+      <div class="card-body">
+        <div class="card-title">poster${p.slot}.png</div>
+        ${facts}${notShown}${list}
+        <div class="card-footer">
+          <div class="card-url" title="${liveUrl}">${liveUrl.replace('https://', '')}</div>
+          <div class="btn-row">
+            ${p.bmp ? `<button class="btn resize-btn" data-slot="${p.slot}">Resize</button>` : ''}
+            <button class="btn copy-btn" data-url="${liveUrl}">Copy URL</button>
           </div>
-        </div>`;
-
-      card.insertBefore(img, card.querySelector('.card-body'));
-      grid.appendChild(card);
-    });
-
-    document.getElementById('total-count').textContent = POSTERS.length;
-    updateCounts();
+        </div>
+      </div>`;
+    return card;
   }
 
-  function updateCounts() {
-    const total   = POSTERS.length;
-    const active  = document.querySelectorAll('.card-img').length;
-    const missing = document.querySelectorAll('.card-img-placeholder').length;
-    document.getElementById('active-count').textContent = active;
-    document.getElementById('empty-count').textContent  = missing;
+  function tile(label, value, sub, level, bar) {
+    let barHtml = '';
+    if (bar) {
+      const pct = Math.min(100, bar.value / bar.max * 100), mark = bar.mark / bar.max * 100;
+      barHtml = `<div class="bar"><span style="width:${pct}%"></span><i style="left:${mark}%"></i></div>`;
+    }
+    return `<div class="tile ${level || ''}"><div class="tile-label">${label}</div><div class="tile-value">${value}</div>${barHtml}<div class="tile-sub">${sub}</div></div>`;
   }
 
-  // Copy-to-clipboard
-  document.addEventListener('click', e => {
-    const btn = e.target.closest('.copy-btn');
-    if (!btn) return;
-    navigator.clipboard.writeText(btn.dataset.url).then(() => {
-      btn.textContent = 'COPIED!';
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = 'COPY URL';
-        btn.classList.remove('copied');
-      }, 2000);
+  function render(result) {
+    current = result;
+    objectUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    const { count, posters } = result;
+    const shownN = count.value != null ? Math.min(count.value, SLOTS) : 0;
+
+    const grid = $('poster-grid');
+    grid.innerHTML = '';
+    posters.forEach((p, i) => grid.appendChild(renderCard(p, i < shownN, count.value)));
+
+    // Source bar
+    $('src-live').classList.toggle('active', !result.local);
+    $('src-local').classList.toggle('active', !!result.local);
+    $('src-local').disabled = !localResult;
+    $('source-bar').classList.toggle('local', !!result.local);
+    $('source-desc').textContent = result.label;
+
+    // Banners
+    const shown = posters.slice(0, shownN);
+    const failing = shown.filter(p => p.level === 'fail'), warning = shown.filter(p => p.level === 'warn');
+    const banners = [];
+    if (result.local) banners.push(['note', `You're looking at <b>your files</b>, not the live site. ${result.countFromLive ? 'Choose the whole repo folder to include <code>postercount.txt</code>.' : ''}`]);
+    if (count.error) banners.push(['fail', `<code>postercount.txt</code> couldn't be read (${esc(count.error)}). The world shows no posters until it holds a number from 1 to ${SLOTS}.`]);
+    else if (count.value === 0) banners.push(['fail', `<code>postercount.txt</code> is 0, so the world shows no posters. Set it to the number of posters to show (1–${SLOTS}).`]);
+    else if (count.value > SLOTS) banners.push(['warn', `<code>postercount.txt</code> is ${count.value}, but the world only has ${SLOTS} poster slots. It uses the first ${SLOTS}.`]);
+    if (failing.length) banners.push(['fail', `${plural(failing.length, 'shown poster')} won't load in VRChat: ${failing.map(p => p.slot).join(', ')}.`]);
+    if (warning.length) banners.push(['warn', `${plural(warning.length, 'shown poster')} load but need fixing: ${warning.map(p => p.slot).join(', ')}. The <a href="#resize">resize tool</a> can fix them all at once.`]);
+    if (shownN > 0 && !failing.length && !warning.length) banners.push(['ok', `All ${shownN} shown posters pass.${result.local ? ' Ready to commit and push.' : ''}`]);
+    if (shownN > 0 && shownN < WORLD_SPOTS) banners.push(['note', `${plural(shownN, 'poster')} for ${WORLD_SPOTS} spots: posters repeat to fill them. Repeats share memory, so they cost nothing extra.`]);
+    $('banners').innerHTML = banners.map(([l, h]) => `<div class="banner ${l}">${h}</div>`).join('');
+
+    // Tiles
+    const loading = shown.filter(p => p.bmp && p.level !== 'fail');
+    const totalVram = loading.reduce((s, p) => s + vram(p.w, p.h), 0);
+    const totalBytes = shown.filter(p => p.bmp).reduce((s, p) => s + p.bytes, 0);
+    const vLevel = totalVram > BUDGET.totalVramFail ? 'fail' : totalVram > BUDGET.totalVramWarn ? 'warn' : 'ok';
+    const dLevel = totalBytes > shownN * BUDGET.fileFail ? 'fail' : totalBytes > shownN * BUDGET.fileWarn ? 'warn' : 'ok';
+    const cLevel = count.error || count.value === 0 ? 'fail' : count.value > SLOTS ? 'warn' : 'ok';
+    const none = 'No posters shown';
+    $('tiles').innerHTML = [
+      tile('Posters shown', count.value != null ? `${shownN}<small> / ${SLOTS}</small>` : '—',
+        count.error ? 'postercount.txt unreadable' : `postercount.txt = ${esc(count.raw)}${result.countFromLive ? ' (live)' : ''}`, cLevel),
+      tile('VRAM per player', shownN ? fmtMB(totalVram) : '—',
+        shownN ? `Budget ${fmtMB(BUDGET.totalVramWarn)}. At ${REC_W}×${REC_H}: ${fmtMB(shownN * vram(REC_W, REC_H))}` : none,
+        shownN ? vLevel : '', shownN ? { value: totalVram, max: BUDGET.totalVramFail, mark: BUDGET.totalVramWarn } : null),
+      tile('Download per visit', shownN ? fmtFile(totalBytes) : '—', shownN ? `Aim for under ${fmtMB(shownN * BUDGET.fileWarn)} (1 MB each)` : none, shownN ? dLevel : ''),
+      tile('Time to load all', shownN ? `~${fmtTime(shownN * LIMIT.secondsPerImage)}` : '—', 'VRChat loads 1 image every 5 s, in random order'),
+      tile('Posters to fix', shownN ? String(failing.length + warning.length) : '—',
+        shownN ? `${failing.length} won't load, ${warning.length} need fixing` : none,
+        shownN ? (failing.length ? 'fail' : warning.length ? 'warn' : 'ok') : ''),
+    ].join('');
+
+    // Batch button
+    const withImages = shown.filter(p => p.bmp);
+    $('batch-btn').disabled = !withImages.length;
+    $('batch-btn').textContent = withImages.length ? `Resize ${plural(withImages.length, 'shown poster')}` : 'Resize all shown posters';
+  }
+
+  function renderStatic() {
+    const rows = SIZES.map(s => {
+      const w = widthFor(s.h), v = vram(w, s.h);
+      return `<tr class="${s.recommended ? 'recommended' : ''}"><td>${s.name}<br><small class="muted">${s.note}</small></td>
+        <td class="num">${w} × ${s.h}</td><td class="num">${fmtMB(v)}</td><td class="num">${fmtMB(v * WORLD_SPOTS)}</td><td class="num">${fmtMB(v * SLOTS)}</td></tr>`;
     });
+    const cv = vram(1080, 1920);
+    rows.push(`<tr class="current"><td>Phone-size 9:16<br><small>common export, and the wrong shape</small></td>
+      <td class="num">1080 × 1920</td><td class="num">${fmtMB(cv)}</td><td class="num">${fmtMB(cv * WORLD_SPOTS)}</td><td class="num">${fmtMB(cv * SLOTS)}</td></tr>`);
+    document.querySelector('#size-table tbody').innerHTML = rows.join('');
+    $('budget-text').textContent = fmtMB(BUDGET.totalVramWarn);
+    const spots = (n, start) => Array.from({ length: n }, (_, i) => `<div class="spot">${start + i}</div>`).join('');
+    $('spots-cave').innerHTML = spots(SPOTS_CAVE, 1);
+    $('spots-clearing').innerHTML = spots(SPOTS_CLEARING, SPOTS_CAVE + 1);
+  }
+
+  async function loadLastPush() {
+    try {
+      const r = await fetch(`${REPO_API}/commits?per_page=1`);
+      if (!r.ok) return;
+      const [c] = await r.json();
+      const d = new Date(c.commit.committer.date);
+      $('last-push').textContent = d.toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      $('last-push-msg').textContent = `"${c.commit.message.split('\n')[0].slice(0, 60)}" by ${c.commit.author.name}`;
+    } catch { /* GitHub API unavailable or rate-limited */ }
+  }
+
+  // ── Resize tool ───────────────────────────────────────────────────────────
+  const tool = { bmp: null, srcBytes: 0, outUrl: null, renderId: 0 };
+
+  function buildToolOptions() {
+    $('size-options').innerHTML = SIZES.filter(s => !s.maxOnly).map(s => {
+      const w = widthFor(s.h);
+      return `<label><input type="radio" name="size" value="${s.h}" ${s.recommended ? 'checked' : ''}><span>${s.name}: ${w} × ${s.h} <small>(${fmtMB(vram(w, s.h))})</small></span></label>`;
+    }).join('');
+    $('slot').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<option value="${i + 1}">poster${i + 1}.png</option>`).join('');
+  }
+  const toolSettings = () => ({
+    targetH: parseInt(document.querySelector('input[name=size]:checked').value, 10),
+    fit: $('fit').value,
+    gravity: $('gravity').value,
   });
 
-  // Timestamp
-  document.getElementById('timestamp').textContent =
-    new Date().toLocaleString('en-US', {
-      year: 'numeric', month: 'short', day: '2-digit',
-      hour: '2-digit', minute: '2-digit'
+  // Downscale in halving steps so large images stay smooth.
+  function drawHQ(ctx, src, sx, sy, sw, sh, dx, dy, dw, dh) {
+    let cur = src, cx = sx, cy = sy, cw = sw, ch = sh;
+    while (cw / 2 >= dw && ch / 2 >= dh) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(cw / 2));
+      c.height = Math.max(1, Math.round(ch / 2));
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(cur, cx, cy, cw, ch, 0, 0, c.width, c.height);
+      cur = c; cx = 0; cy = 0; cw = c.width; ch = c.height;
+    }
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(cur, cx, cy, cw, ch, dx, dy, dw, dh);
+  }
+
+  function coverRect(sw, sh, W, H, gravity) {
+    const ta = W / H;
+    if (sw / sh > ta) { const cw = sh * ta; return { sx: (sw - cw) / 2, sy: 0, sw: cw, sh }; }
+    const chh = sw / ta;
+    return { sx: 0, sy: gravity === 'top' ? 0 : gravity === 'bottom' ? sh - chh : (sh - chh) / 2, sw, sh: chh };
+  }
+
+  // Make a frame-shaped poster from a bitmap. Never enlarges.
+  function composePoster(bmp, { targetH, fit, gravity }) {
+    if (shapeInfo(bmp.width, bmp.height).ok) fit = 'stretch';   // right shape already: just resize
+    const sa = bmp.width / bmp.height;
+    const needed = fit === 'cover' ? (sa >= ASPECT ? bmp.height : bmp.width / ASPECT)
+                 : fit === 'stretch' ? bmp.height
+                 : (sa <= ASPECT ? bmp.height : bmp.width / ASPECT);
+    const H = Math.min(targetH, Math.round(needed)), W = widthFor(H);
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);                                     // flattens transparency onto black
+    if (fit === 'stretch') {
+      drawHQ(ctx, bmp, 0, 0, bmp.width, bmp.height, 0, 0, W, H);
+    } else if (fit === 'cover') {
+      const r = coverRect(bmp.width, bmp.height, W, H, gravity);
+      drawHQ(ctx, bmp, r.sx, r.sy, r.sw, r.sh, 0, 0, W, H);
+    } else {
+      if (fit === 'contain-blur') {
+        const r = coverRect(bmp.width, bmp.height, W, H, 'center');
+        const bg = document.createElement('canvas');
+        bg.width = W; bg.height = H;
+        drawHQ(bg.getContext('2d'), bmp, r.sx, r.sy, r.sw, r.sh, 0, 0, W, H);
+        ctx.save();
+        ctx.filter = `blur(${Math.round(Math.max(W, H) / 25)}px) brightness(0.55)`;
+        ctx.drawImage(bg, 0, 0);
+        ctx.restore();
+      }
+      const s = Math.min(W / bmp.width, H / bmp.height);
+      const dw = Math.round(bmp.width * s), dh = Math.round(bmp.height * s);
+      drawHQ(ctx, bmp, 0, 0, bmp.width, bmp.height, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+    }
+    return { canvas, W, H, limited: H < targetH, usedFit: fit };
+  }
+  const toPng = canvas => new Promise(res => canvas.toBlob(res, 'image/png'));
+
+  async function renderTool() {
+    const id = ++tool.renderId;
+    $('gravity-field').hidden = $('fit').value !== 'cover';
+    if (!tool.bmp) return;
+    const settings = toolSettings();
+    const out = composePoster(tool.bmp, settings);
+    const blob = await toPng(out.canvas);
+    if (id !== tool.renderId) return;
+
+    $('preview').innerHTML = '';
+    $('preview').appendChild(out.canvas);
+    if (tool.outUrl) URL.revokeObjectURL(tool.outUrl);
+    tool.outUrl = URL.createObjectURL(blob);
+    const slot = $('slot').value, dl = $('download');
+    dl.href = tool.outUrl;
+    dl.download = `poster${slot}.png`;
+    dl.textContent = `Download poster${slot}.png`;
+    dl.classList.remove('disabled');
+
+    const b = tool.bmp;
+    $('cmp-src-px').textContent = `${b.width} × ${b.height}`;
+    $('cmp-out-px').textContent = `${out.W} × ${out.H}`;
+    $('cmp-src-vram').textContent = b.width > LIMIT.maxSide || b.height > LIMIT.maxSide ? 'Won\'t load' : fmtMB(vram(b.width, b.height));
+    $('cmp-out-vram').textContent = fmtMB(vram(out.W, out.H));
+    $('cmp-src-file').textContent = tool.srcBytes ? fmtFile(tool.srcBytes) : '—';
+    $('cmp-out-file').textContent = fmtFile(blob.size);
+    $('cmp-src-shape').textContent = shapeInfo(b.width, b.height).text;
+    $('cmp-out-shape').textContent = 'Matches frame';
+
+    const msgs = [];
+    if (out.usedFit === 'stretch' && settings.fit !== 'stretch') msgs.push('Already the right shape, so it was only resized.');
+    if (out.limited) msgs.push(`The original is smaller than ${widthFor(settings.targetH)} × ${settings.targetH}, so it was kept at ${out.W} × ${out.H}. Enlarging adds memory without adding detail.`);
+    if (blob.size > BUDGET.fileWarn) msgs.push('The file is over 1 MB. Run it through <a href="https://squoosh.app" target="_blank" rel="noopener">Squoosh</a> to shrink it without changing the pixel size.');
+    msgs.push(`Save it into <code>LivePosters/</code> in the repo folder as <code>poster${slot}.png</code>, then commit and push.`);
+    $('tool-msg').innerHTML = msgs.join(' ');
+  }
+
+  async function loadIntoTool(blob, name, slot) {
+    let bmp;
+    try { bmp = await createImageBitmap(blob); }
+    catch { $('tool-msg').textContent = 'That file isn\'t an image this browser can read.'; return; }
+    tool.bmp = bmp;
+    tool.srcBytes = blob.size;
+    $('drop-name').textContent = name;
+    if (slot) $('slot').value = String(slot);
+    renderTool();
+  }
+
+  async function batchResize() {
+    if (!current) return;
+    const shownN = current.count.value != null ? Math.min(current.count.value, SLOTS) : 0;
+    const list = current.posters.slice(0, shownN).filter(p => p.bmp);
+    if (!list.length) return;
+    const btn = $('batch-btn'), msg = $('batch-msg');
+    btn.disabled = true;
+    const settings = toolSettings();
+    let totalBefore = 0, totalAfter = 0;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      msg.textContent = `Resizing poster${p.slot}.png (${i + 1} of ${list.length})…`;
+      const out = composePoster(p.bmp, settings);
+      const blob = await toPng(out.canvas);
+      if (p.w <= LIMIT.maxSide && p.h <= LIMIT.maxSide) totalBefore += vram(p.w, p.h);
+      totalAfter += vram(out.W, out.H);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `poster${p.slot}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      await new Promise(r => setTimeout(r, 350));                  // browsers drop rapid-fire downloads
+    }
+    msg.innerHTML = `Downloaded ${plural(list.length, 'poster')}. VRAM ${fmtMB(totalBefore)} → <b>${fmtMB(totalAfter)}</b>. Copy them into <code>LivePosters/</code>, replacing the old files, then <a href="#summary">check your files</a> before pushing.`;
+    btn.disabled = false;
+  }
+
+  // ── Wiring ────────────────────────────────────────────────────────────────
+  function wire() {
+    const drop = $('drop'), file = $('file');
+    drop.addEventListener('click', () => file.click());
+    drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+    file.addEventListener('change', () => { if (file.files[0]) loadIntoTool(file.files[0], file.files[0].name); file.value = ''; });
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => { e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) loadIntoTool(f, f.name); });
+    ['fit', 'gravity', 'slot'].forEach(id => $(id).addEventListener('change', renderTool));
+    $('size-options').addEventListener('change', renderTool);
+    $('batch-btn').addEventListener('click', batchResize);
+
+    // Check your files: folder picker
+    const folderInput = $('folder-input');
+    $('pick-folder').addEventListener('click', () => folderInput.click());
+    folderInput.addEventListener('change', async () => {
+      const files = Array.from(folderInput.files).map(f => ({ path: f.webkitRelativePath || f.name, file: f }));
+      folderInput.value = '';
+      if (!files.length) return;
+      await showLocal(files, files[0].path.split('/')[0]);
+    });
+    // ...or drop a folder or files anywhere outside the resize tool
+    document.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault(); });
+    document.addEventListener('drop', async e => {
+      if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+      e.preventDefault();
+      const files = await filesFromDrop(e.dataTransfer);
+      if (files.length) await showLocal(files, files[0].path.includes('/') ? files[0].path.split('/')[0] : 'the dropped files');
     });
 
-  buildGrid();
+    $('src-live').addEventListener('click', () => { if (live) render(live); });
+    $('src-local').addEventListener('click', () => { if (localResult) render(localResult); });
+
+    document.addEventListener('click', e => {
+      const copy = e.target.closest('.copy-btn');
+      if (copy) {
+        navigator.clipboard.writeText(copy.dataset.url).then(() => {
+          copy.textContent = 'Copied'; copy.classList.add('copied');
+          setTimeout(() => { copy.textContent = 'Copy URL'; copy.classList.remove('copied'); }, 2000);
+        });
+        return;
+      }
+      const rz = e.target.closest('.resize-btn');
+      if (rz && current) {
+        const p = current.posters[parseInt(rz.dataset.slot, 10) - 1];
+        if (p && p.blob) {
+          loadIntoTool(p.blob, `poster${p.slot}.png (${current.local ? 'your file' : 'live'})`, p.slot);
+          $('resize').scrollIntoView();
+        }
+      }
+    });
+  }
+
+  async function showLocal(files, folderName) {
+    $('source-desc').textContent = 'Checking your files…';
+    localResult = await loadLocal(files, folderName);
+    render(localResult);
+    $('summary').scrollIntoView();
+  }
+
+  async function main() {
+    $('timestamp').textContent = new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    renderStatic();
+    buildToolOptions();
+    wire();
+    loadLastPush();
+    $('tiles').innerHTML = '<div class="tile"><div class="tile-label">Checking posters…</div></div>';
+    live = await loadLive();
+    if (!current || !current.local) render(live);
+  }
+
+  main();
 </script>
 </body>
 </html>
