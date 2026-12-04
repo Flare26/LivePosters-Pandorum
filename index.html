@@ -79,7 +79,8 @@
     h3:first-child { margin-top: 0; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 20px 22px; }
     .panel p + p { margin-top: 10px; }
-    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+    @media (max-width: 600px) { .panel { overflow-x: auto; } }
     .muted { color: var(--muted); }
     .small { font-size: 14px; }
 
@@ -99,6 +100,7 @@
     .source-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
     .source-bar .label { font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
     .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+    .seg[hidden] { display: none; }
     .seg button {
       font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 12px; border: 0;
       background: transparent; color: var(--text); cursor: pointer;
@@ -215,6 +217,7 @@
     .drop.over, .drop:hover, .drop:focus { background: rgba(0,212,255,0.09); color: var(--text); outline: none; }
     .drop strong { color: var(--accent); }
     .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+    .field[hidden] { display: none; }
     .field > span { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
     select { background: #0a0e1c; color: var(--text); border: 1px solid var(--border); border-radius: 3px; padding: 7px 9px; font-family: 'Rajdhani', sans-serif; font-size: 16px; }
     select:focus { outline: 1px solid var(--accent); }
@@ -222,11 +225,23 @@
     .radio-row label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; font-size: 15px; }
     .radio-row label small { color: var(--muted); }
     .preview-wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
-    .preview-frame {
-      width: min(280px, 100%); aspect-ratio: var(--frame-ratio); background: #0a0e1c; border: 1px solid var(--border); border-radius: 3px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; color: var(--muted); font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 0.15em;
-    }
+    .preview-col { width: min(360px, 100%); display: flex; flex-direction: column; gap: 8px; }
+    .preview-col .seg { align-self: flex-start; }
+    .preview-frame { width: 100%; aspect-ratio: var(--frame-ratio); background: #0a0e1c; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+    .preview-frame.world { aspect-ratio: 4 / 5; }
     .preview-frame canvas { width: 100%; height: 100%; display: block; }
+    .preview-note { font-size: 13px; color: var(--muted); }
+    .fit-label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .fit-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 8px; }
+    .fit-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: 4px; background: #0a0e1c; cursor: pointer; font-size: 14px; line-height: 1.3; }
+    .fit-card:hover { border-color: rgba(0,212,255,0.6); }
+    .fit-card.active { border-color: var(--accent); background: rgba(0,212,255,0.08); box-shadow: inset 0 0 0 1px var(--accent); }
+    .fit-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .fit-card input:focus-visible ~ canvas { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .fit-card canvas { width: 96px; height: auto; align-self: center; border: 1px solid var(--border); }
+    .fit-card small { color: var(--muted); }
+    .fit-card em { font-style: normal; font-weight: 600; color: var(--ok); margin-top: auto; }
+    .fit-card em.warn { color: var(--warn); }
     .compare { flex: 1; min-width: 260px; }
     .compare td:first-child { color: var(--muted); }
     .tool-msg { margin-top: 10px; font-size: 14px; color: var(--muted); }
@@ -253,7 +268,7 @@
       <div>
         <div class="eyebrow">VRChat world posters</div>
         <h1>Live Posters for <span>Pandorum</span></h1>
-        <p class="subtitle">The poster images the Pandorum world downloads. Every poster is checked against VRChat's image rules and the world's memory budget, and you can check new posters on your computer before you push them.</p>
+        <p class="subtitle">These are the poster images shown in the Pandorum world. This page checks each one against VRChat's image rules and a memory budget, and it can check new posters on your computer before you push them.</p>
       </div>
       <div>
         <div class="meta">
@@ -262,7 +277,7 @@
           <div class="meta-sub" id="last-push-msg"></div>
         </div>
         <div class="meta">
-          <div class="meta-label">Checked</div>
+          <div class="meta-label">Last checked</div>
           <div class="meta-value" id="timestamp">—</div>
         </div>
       </div>
@@ -283,7 +298,7 @@
   <!-- ── Summary ── -->
   <section id="summary" style="margin-top:0">
     <h2>Summary</h2>
-    <p class="section-lead">Totals cover only the posters the world shows: poster 1 up to the number in <code>postercount.txt</code>.</p>
+    <p class="section-lead">Totals only count the posters the world shows. <code>postercount.txt</code> sets how many: a count of 12 means posters 1 to 12.</p>
 
     <div class="source-bar" id="source-bar">
       <span class="label">Checking</span>
@@ -291,7 +306,7 @@
         <button id="src-live" class="active">Live site</button>
         <button id="src-local" disabled>Your files</button>
       </div>
-      <span class="source-desc" id="source-desc">What players get right now.</span>
+      <span class="source-desc" id="source-desc">The files players are getting now.</span>
       <button class="btn" id="pick-folder">Check your files…</button>
       <input type="file" id="folder-input" webkitdirectory directory multiple hidden />
     </div>
@@ -303,41 +318,41 @@
   <!-- ── Posters ── -->
   <section id="posters">
     <h2>Posters</h2>
-    <p class="section-lead">Each image is shown stretched to the in-world frame (2.00&nbsp;m wide × 2.96&nbsp;m tall), so you see what players see. Slots above <code>postercount.txt</code> aren't downloaded by the world and are dimmed.</p>
+    <p class="section-lead">Each image is stretched to fit the in-world frame (2.00&nbsp;m wide × 2.96&nbsp;m tall), as players see it. Posters numbered higher than the count in <code>postercount.txt</code> aren't shown in the world and are dimmed here.</p>
     <div class="grid" id="poster-grid"></div>
   </section>
 
   <!-- ── Update with GitHub Desktop ── -->
   <section id="update">
     <h2>Update posters with GitHub Desktop</h2>
-    <p class="section-lead">Posters are files in the <code>Flare26/LivePosters-Pandorum</code> repo. Changing a file and pushing it updates this site, and the world downloads the new file the next time someone joins.</p>
+    <p class="section-lead">Posters are files in the <code>Flare26/LivePosters-Pandorum</code> repo. When you push a changed file, this site updates, and players get the new file the next time they join.</p>
     <div class="cols">
       <div class="panel">
         <h3>First time only</h3>
         <ol class="steps">
           <li>Install <a href="https://desktop.github.com" target="_blank" rel="noopener">GitHub Desktop</a> and sign in with an account that can push to the repo.</li>
           <li><kbd>File</kbd> → <kbd>Clone repository</kbd> → pick <code>Flare26/LivePosters-Pandorum</code> → <kbd>Clone</kbd>.</li>
-          <li>Note where it was cloned. <kbd>Repository</kbd> → <kbd>Show in Explorer</kbd> (<kbd>Show in Finder</kbd> on Mac) opens the folder any time.</li>
+          <li>Note where it was cloned. To open that folder at any time, use <kbd>Repository</kbd> → <kbd>Show in Explorer</kbd> (<kbd>Show in Finder</kbd> on Mac).</li>
         </ol>
         <h3>The repo folder</h3>
         <table class="small">
           <tbody>
-            <tr><td><code>LivePosters/poster1.png</code> … <code>poster20.png</code></td><td>The poster images. Only these names are used by the world.</td></tr>
+            <tr><td><code>LivePosters/poster1.png</code> … <code>poster20.png</code></td><td>The poster images. The world only looks for these exact names.</td></tr>
             <tr><td><code>postercount.txt</code></td><td>How many posters the world shows (1–20). <code>0</code> hides them all.</td></tr>
             <tr><td><code>index.html</code></td><td>This page.</td></tr>
             <tr><td><code>tools/make_posters.py</code></td><td>Optional script that resizes a whole folder of artwork at once.</td></tr>
           </tbody>
         </table>
-        <div class="callout"><b>Everything in the repo is public on this site.</b> Keep source files (PSDs, full-size artwork) somewhere else, or in the <code>source/</code> folder, which is set up so Git ignores it.</div>
+        <div class="callout"><b>Anything you push is public.</b> Keep PSDs and full-size artwork outside the repo, or in its <code>source/</code> folder, which Git is set to ignore.</div>
       </div>
 
       <div class="panel">
         <h3>Each time you change posters</h3>
         <ol class="steps">
           <li><b>Pull first.</b> In GitHub Desktop click <kbd>Fetch origin</kbd>, then <kbd>Pull origin</kbd> if it appears, so you start from the latest files.</li>
-          <li><b>Make the images</b> at the frame shape and the recommended size, <code>692 × 1024</code> PNG. The <a href="#resize">resize tool</a> does this for you.</li>
-          <li><b>Put them in the folder.</b> Save them into <code>LivePosters/</code> as <code>poster1.png</code>, <code>poster2.png</code>… replacing the old files. Keep the numbers in a row with no gaps.</li>
-          <li><b>Set the count.</b> Open <code>postercount.txt</code> in Notepad and type the number of posters (just the number, e.g. <code>12</code>). Save.</li>
+          <li><b>Make the images</b> as <code>692 × 1024</code> PNGs: the same shape as the frames, at the recommended size. The <a href="#resize">resize tool</a> does this for you.</li>
+          <li><b>Put them in the folder.</b> Save them into <code>LivePosters/</code> as <code>poster1.png</code>, <code>poster2.png</code>… replacing the old files. Number them from 1 with no gaps.</li>
+          <li><b>Set the count.</b> Open <code>postercount.txt</code> in Notepad and type how many posters to show (just the number, e.g. <code>12</code>). Save.</li>
           <li><b>Check before pushing.</b> Click <a href="#summary">Check your files…</a> at the top of this page and choose the repo folder. Every shown poster should say <span style="color:var(--ok)">OK</span>.</li>
           <li><b>Commit.</b> In GitHub Desktop, the <kbd>Changes</kbd> tab lists the files you changed.
             <ul>
@@ -345,7 +360,7 @@
               <li>Type a summary such as <em>Posters for Friday event</em>, then click <kbd>Commit to main</kbd>.</li>
             </ul>
           </li>
-          <li><b>Push.</b> Click <kbd>Push origin</kbd>. GitHub Pages republishes the site, usually within a minute or two (watch the repo's <a href="https://github.com/Flare26/LivePosters-Pandorum/actions" target="_blank" rel="noopener">Actions</a> tab).</li>
+          <li><b>Push.</b> Click <kbd>Push origin</kbd>. GitHub Pages republishes the site, usually within a minute or two (you can watch progress on the repo's <a href="https://github.com/Flare26/LivePosters-Pandorum/actions" target="_blank" rel="noopener">Actions</a> tab).</li>
           <li><b>Confirm.</b> Refresh this page (files can be cached for up to 10 minutes). <em>Last pushed</em> at the top shows your commit. Players see the new posters after they join or rejoin.</li>
         </ol>
       </div>
@@ -355,7 +370,7 @@
   <!-- ── Resize tool ── -->
   <section id="resize">
     <h2>Resize tool</h2>
-    <p class="section-lead">Turns any image into a poster at the frame shape and a safe size, as a PNG. It runs in your browser; nothing is uploaded. Use <em>Resize</em> on a poster card to load an existing poster, or resize every shown poster at once below.</p>
+    <p class="section-lead">Turns any image into a PNG poster with the right shape and a safe size. It all happens in your browser; nothing is uploaded. To fix an existing poster, click <em>Resize</em> on its card, or use the button at the bottom to resize every shown poster at once.</p>
     <div class="panel">
       <div class="tool">
         <div>
@@ -364,28 +379,30 @@
           </div>
           <input type="file" id="file" accept="image/*" hidden />
           <div class="field"><span>Size</span><div class="radio-row" id="size-options"></div></div>
-          <div class="field">
-            <span>Fit to the frame</span>
-            <select id="fit">
-              <option value="contain-blur">Whole image, blurred edges</option>
-              <option value="contain-black">Whole image, black edges</option>
-              <option value="cover">Crop to fill the frame</option>
-              <option value="stretch">Stretch to the frame</option>
-            </select>
-          </div>
-          <div class="field" id="gravity-field" hidden>
+          <div class="field"><span>Save as</span><select id="slot"></select></div>
+        </div>
+
+        <div>
+          <div class="fit-label">Fit to the frame</div>
+          <div class="fit-cards" id="fit-options" role="radiogroup" aria-label="Fit to the frame"></div>
+          <div class="field" id="gravity-field" hidden style="max-width:260px">
             <span>Keep this part when cropping</span>
             <select id="gravity">
-              <option value="center">Centre</option>
+              <option value="center">Center</option>
               <option value="top">Top</option>
               <option value="bottom">Bottom</option>
             </select>
           </div>
-          <div class="field"><span>Save as</span><select id="slot"></select></div>
-        </div>
 
-        <div class="preview-wrap">
-          <div class="preview-frame" id="preview">NO IMAGE</div>
+          <div class="preview-wrap" style="margin-top:18px">
+          <div class="preview-col">
+            <div class="seg" id="view-options">
+              <button type="button" class="active" aria-pressed="true" data-view="world">In world</button>
+              <button type="button" aria-pressed="false" data-view="flat">Poster only</button>
+            </div>
+            <div class="preview-frame world"><canvas id="preview" role="img" aria-label="Poster preview"></canvas></div>
+            <div class="preview-note" id="preview-note"></div>
+          </div>
           <div class="compare">
             <table>
               <thead><tr><th></th><th class="num">Original</th><th class="num">Resized</th></tr></thead>
@@ -401,12 +418,13 @@
               <a class="btn primary big disabled" id="download">Download</a>
             </div>
           </div>
+          </div>
         </div>
       </div>
 
       <div class="batch">
         <h3>Resize all shown posters</h3>
-        <p class="small">Uses the size and fit chosen above. Posters that already match the frame shape are only resized, never cropped or given edges. Each file downloads as <code>posterN.png</code>; your browser may ask once to allow several downloads. Then copy them into <code>LivePosters/</code> in the repo folder, replacing the old ones.</p>
+        <p class="small">Uses the size and fit chosen above. With <em>Stretch to fill</em>, posters look the same in the world as they do now, just resized. Posters that are already the right shape are only resized: nothing is cropped or added. Each file downloads as <code>posterN.png</code>; your browser may ask once to allow several downloads. Then copy them into <code>LivePosters/</code> in the repo folder, replacing the old ones.</p>
         <div class="btn-row" style="margin-top:12px">
           <button class="btn big" id="batch-btn" disabled>Resize all shown posters</button>
           <span class="small muted" id="batch-msg"></span>
@@ -418,14 +436,14 @@
   <!-- ── Design guide ── -->
   <section id="design">
     <h2>Design guide</h2>
-    <p class="section-lead">Posters hang on walls in a dark world and are usually seen from a few metres away in a headset. These keep them readable and cheap.</p>
+    <p class="section-lead">Posters hang in a dark world and are usually seen from a few meters away in a headset. These tips keep them readable without wasting memory.</p>
     <div class="cols">
       <div class="panel">
         <h3>Shape and size</h3>
         <ul class="tips">
-          <li>Width to height <b>1 : 1.48</b>, the same as the 2.00&nbsp;m × 2.96&nbsp;m frame. Design at <code>2000 × 2960</code>, export at <code>692 × 1024</code>.</li>
-          <li>Phone-size 9:16 exports (1080 × 1920) are the wrong shape: they show 20% wider than drawn, and use 2.8× the memory.</li>
-          <li>Keep logos and text at least 3% in from every edge.</li>
+          <li>Make posters <b>1 : 1.48</b> (width to height), the shape of the 2.00&nbsp;m × 2.96&nbsp;m frames. Design at <code>2000 × 2960</code>, export at <code>692 × 1024</code>.</li>
+          <li>Phone-size 9:16 exports (1080 × 1920) are the wrong shape. They look 20% wider in the world and use about 2.9× the memory of the recommended size.</li>
+          <li>Leave a margin of at least 3% between any logo or text and the edge.</li>
         </ul>
         <h3>Text</h3>
         <ul class="tips">
@@ -435,17 +453,17 @@
         </ul>
       </div>
       <div class="panel">
-        <h3>Colour and brightness</h3>
+        <h3>Color and brightness</h3>
         <ul class="tips">
           <li>Posters glow: they show at full brightness whatever the lighting, and the world's bloom makes bright areas glow more. Large pure-white areas glare at night, so prefer darker backgrounds.</li>
-          <li>Export in <b>sRGB</b>. Phone and Mac exports in Display&nbsp;P3 can look washed out or shifted. The resize tool and <code>make_posters.py</code> output sRGB.</li>
-          <li>No transparency: see-through areas show hidden colours. Flatten onto a background colour.</li>
+          <li>Export in <b>sRGB</b>. Phone and Mac exports in Display&nbsp;P3 can look washed out or off-color. The resize tool and <code>make_posters.py</code> output sRGB.</li>
+          <li>Don't use transparency. See-through areas show whatever color is hidden underneath, so add a solid background before exporting.</li>
         </ul>
         <h3>File</h3>
         <ul class="tips">
           <li>PNG, named <code>posterN.png</code>. Aim for under 1&nbsp;MB.</li>
-          <li>To shrink a file without changing its pixel size, run it through <a href="https://squoosh.app" target="_blank" rel="noopener">Squoosh</a> (OxiPNG; try <em>Reduce palette</em> on flat artwork).</li>
-          <li>Animated GIFs don't animate: only the first frame is used.</li>
+          <li>To shrink a file without changing its pixel size, run it through <a href="https://squoosh.app" target="_blank" rel="noopener">Squoosh</a> using OxiPNG (for flat artwork, also try <em>Reduce palette</em>).</li>
+          <li>Animated GIFs don't animate. Only the first picture in the animation is shown.</li>
         </ul>
       </div>
     </div>
@@ -454,14 +472,14 @@
   <!-- ── Sizes ── -->
   <section id="sizes">
     <h2>Sizes &amp; memory</h2>
-    <p class="section-lead">Memory (VRAM) is what makes too many big posters a problem: every player keeps every shown poster in memory for the whole visit, on top of the world itself. Quest players have the least to spare.</p>
+    <p class="section-lead">The main cost of big posters is memory (VRAM). Every player keeps every shown poster in memory for their whole visit, on top of the world itself, and Quest players have the least to spare.</p>
     <div class="cols">
       <div class="panel">
-        <h3>How VRAM is worked out</h3>
-        <p>VRChat stores downloaded pictures uncompressed: 4 bytes per pixel on the graphics card. The world also makes smaller copies (mipmaps) so posters don't shimmer from a distance, which adds a third.</p>
+        <h3>How VRAM is calculated</h3>
+        <p>VRChat stores downloaded pictures uncompressed: 4 bytes per pixel on the graphics card. The world also makes smaller copies (mipmaps) so posters don't shimmer from a distance. Those add another third.</p>
         <div class="formula">VRAM = width × height × 4 bytes × 4/3</div>
-        <p><b>File size doesn't change VRAM.</b> A 300&nbsp;KB file and a 3&nbsp;MB file with the same pixel size use the same memory in the world. Resizing is the fix for memory; compressing is the fix for download size.</p>
-        <p>The budget used on this page is <span id="budget-text">—</span> for all shown posters together, which is about 20 posters at the recommended size.</p>
+        <p><b>File size doesn't change VRAM.</b> A 300&nbsp;KB file and a 3&nbsp;MB file with the same pixel size use the same memory in the world. To use less memory, resize. To download faster, compress.</p>
+        <p>This page's budget is <span id="budget-text">—</span> for all shown posters together, which is enough for 20 posters at the recommended size.</p>
       </div>
       <div class="panel">
         <h3>Poster sizes</h3>
@@ -469,7 +487,7 @@
           <thead><tr><th>Size</th><th class="num">Pixels</th><th class="num">VRAM each</th><th class="num">15 posters</th><th class="num">20 posters</th></tr></thead>
           <tbody></tbody>
         </table>
-        <p class="tool-msg">1024&nbsp;px tall is about what a headset can resolve on a poster from 3&nbsp;m away, so larger sizes mostly cost memory without looking sharper.</p>
+        <p class="tool-msg">From 3&nbsp;m away, a headset can't show much more detail than a 1024&nbsp;px tall poster has, so larger sizes mostly just cost memory.</p>
       </div>
     </div>
   </section>
@@ -477,33 +495,33 @@
   <!-- ── World ── -->
   <section id="world">
     <h2>How the world shows posters</h2>
-    <p class="section-lead">How the Pandorum world uses these files (current world settings).</p>
+    <p class="section-lead">What the Pandorum world does with these files, based on its current settings.</p>
     <div class="cols">
       <div class="panel">
-        <h3>Spots</h3>
-        <p>The world has <b>15 poster spots</b> and <b>20 poster slots</b> (<code>poster1.png</code> to <code>poster20.png</code>).</p>
+        <h3>Frames</h3>
+        <p>The world has <b>15 poster frames</b>, the places where posters hang. You can have up to <b>20 posters</b> (<code>poster1.png</code> to <code>poster20.png</code>).</p>
         <div class="spots">
-          <div class="spot-group"><div class="muted">Spawn Cave: 7 spots</div><div class="spot-row" id="spots-cave"></div></div>
-          <div class="spot-group"><div class="muted">Around the clearing: 8 spots</div><div class="spot-row" id="spots-clearing"></div></div>
+          <div class="spot-group"><div class="muted">Spawn Cave: frames 1–7</div><div class="spot-row" id="spots-cave"></div></div>
+          <div class="spot-group"><div class="muted">Around the clearing: frames 8–15</div><div class="spot-row" id="spots-clearing"></div></div>
         </div>
         <h3>Rotation</h3>
-        <p>Every 60 seconds each poster moves to the next spot, so every poster passes through every spot.</p>
+        <p>Every 60 seconds all the posters move along by one frame, so each poster gets a turn in every frame.</p>
         <ul class="tips" style="margin-top:8px">
-          <li><b>Fewer than 15 posters:</b> they repeat to fill all 15 spots. Repeats share one download and one copy in memory.</li>
-          <li><b>Exactly 15:</b> one poster per spot.</li>
-          <li><b>16 to 20:</b> the extra posters wait out of sight and rotate in.</li>
+          <li><b>Fewer than 15 posters:</b> some appear in more than one frame, so no frame is left empty. Repeats don't add any download or memory.</li>
+          <li><b>Exactly 15:</b> every frame shows a different poster.</li>
+          <li><b>16 to 20:</b> 15 are up at any moment. The rest are hidden until the rotation brings them back.</li>
         </ul>
       </div>
       <div class="panel">
         <h3>Loading</h3>
         <ol class="steps">
-          <li>When a player joins, the world reads <code>postercount.txt</code>. Posters stay hidden until it loads, and stay hidden if it's <code>0</code> or not a number. If it can't be downloaded, the world tries again every 60 seconds.</li>
-          <li>The world then asks for posters 1 up to that number. VRChat downloads one image every 5 seconds for the whole world, in random order, so the last of 15 posters can take over a minute.</li>
-          <li>If a poster fails to load, the world tries again later, waiting longer each time (up to 10 minutes).</li>
-          <li>Posters are downloaded once per visit. New files reach a player when they join or rejoin.</li>
+          <li>When a player joins, the world downloads <code>postercount.txt</code>. No posters appear until it arrives, and none appear if it says <code>0</code> or isn't a number. If the download fails, the world retries every 60 seconds.</li>
+          <li>The world then requests posters 1 up to that number. VRChat allows one image download every 5 seconds across the whole world, in random order, so with 15 posters the last one can take over a minute to appear.</li>
+          <li>If a poster fails to load, the world retries, waiting longer after each failure (at most 10 minutes between tries).</li>
+          <li>Each player downloads the posters once per visit, so they only see new files after joining or rejoining.</li>
         </ol>
-        <h3>Players' poster setting</h3>
-        <p>Players can turn posters off for themselves with <b>Posters</b> in the Summon Menu. It's on by default.</p>
+        <h3>Turning posters off</h3>
+        <p>Each player can turn posters off for themselves with <b>Posters</b> in the Summon Menu. They're on by default.</p>
       </div>
     </div>
   </section>
@@ -517,11 +535,11 @@
         <thead><tr><th>Rule</th><th>Limit</th><th>What happens</th><th>Checked here</th></tr></thead>
         <tbody>
           <tr><td>Image size</td><td class="rule-limit">2048 × 2048 px max</td><td>Larger images fail to download. The poster stays blank.</td><td>Yes, per poster</td></tr>
-          <tr><td>Download buffer</td><td class="rule-limit">32 MB max</td><td>Larger files, or images that decode to more than 32&nbsp;MB, fail.</td><td>Yes, per poster</td></tr>
-          <tr><td>Download speed</td><td class="rule-limit">1 image / 5 s</td><td>Shared by the whole world, including other image downloads. Requests queue and load in random order.</td><td>Load time in the summary</td></tr>
-          <tr><td>Link type</td><td class="rule-limit">Direct link</td><td>The URL must return the image itself. Redirects fail.</td><td>Yes, each URL is loaded</td></tr>
-          <tr><td>Allowed hosts</td><td class="rule-limit">VRChat's list</td><td><code>*.github.io</code> is on the list, so this site works for everyone. Hosts that aren't on it (including <code>raw.githubusercontent.com</code>) only load for players who turned on <em>Allow Untrusted URLs</em>.</td><td>—</td></tr>
-          <tr><td>Memory</td><td class="rule-limit">Uncompressed</td><td>Downloaded images are stored as plain RGBA/RGB textures, so memory depends on pixel size, not file size.</td><td>Yes, per poster and total</td></tr>
+          <tr><td>Download size</td><td class="rule-limit">32 MB max</td><td>Files over 32&nbsp;MB, or images that take more than 32&nbsp;MB once unpacked, fail.</td><td>Yes, per poster</td></tr>
+          <tr><td>Download speed</td><td class="rule-limit">1 image / 5 s</td><td>Shared by the whole world, including other image downloads. Requests queue and load in random order.</td><td>Shown as load time in the summary</td></tr>
+          <tr><td>Link type</td><td class="rule-limit">Direct link</td><td>The URL must return the image itself. Redirects fail.</td><td>Yes, by loading each URL</td></tr>
+          <tr><td>Allowed hosts</td><td class="rule-limit">VRChat's list</td><td><code>*.github.io</code> is on the list, so images from this site load for everyone. Images from unlisted hosts (including <code>raw.githubusercontent.com</code>) only load for players who have turned on <em>Allow Untrusted URLs</em>.</td><td>—</td></tr>
+          <tr><td>Memory</td><td class="rule-limit">Uncompressed</td><td>Downloaded images are kept uncompressed, so memory depends on pixel size, not file size.</td><td>Yes, per poster and total</td></tr>
         </tbody>
       </table>
     </div>
@@ -534,8 +552,8 @@
     <details>
       <summary>A poster is blank in the world</summary>
       <div><ul>
-        <li>Find its card above. <span style="color:var(--danger)">Won't load</span> says why (too big, missing file, not a readable image).</li>
-        <li>Check <code>postercount.txt</code> covers it: poster 12 only shows if the count is 12 or more.</li>
+        <li>Find it under <a href="#posters">Posters</a>. If it says <span style="color:var(--danger)">Won't load</span>, its card explains why (too big, missing file, not a readable image).</li>
+        <li>Check the number in <code>postercount.txt</code>: poster 12 only shows if it's 12 or higher.</li>
         <li>Give it time: with VRChat's one-image-every-5-seconds limit, the last posters can take a minute or more after joining.</li>
         <li>The player may have turned <b>Posters</b> off in the Summon Menu.</li>
       </ul></div>
@@ -557,7 +575,7 @@
     </details>
     <details>
       <summary>A poster looks stretched or squashed</summary>
-      <div>It's the wrong shape. Its card shows by how much. Load it in the <a href="#resize">resize tool</a> and pick blurred edges, black edges, or crop.</div>
+      <div>Its shape doesn't match the frame, and its card shows by how much. Click <em>Resize</em> on the card, then choose how to fit it in the <a href="#resize">resize tool</a>: fill the gaps with blur or black, or crop it.</div>
     </details>
     <details>
       <summary>A poster looks blurry</summary>
@@ -568,8 +586,8 @@
       </ul></div>
     </details>
     <details>
-      <summary>Colours look different in the world</summary>
-      <div>Export in sRGB. Images saved in Display&nbsp;P3 (common from phones and Macs) shift colour. Running them through the resize tool converts them to sRGB.</div>
+      <summary>Colors look different in the world</summary>
+      <div>Export in sRGB. Images saved in Display&nbsp;P3 (common from phones and Macs) can shift color. Running them through the resize tool converts them to sRGB.</div>
     </details>
     <details>
       <summary>Quest players lag or crash where the posters are</summary>
@@ -586,7 +604,7 @@
   </section>
 
   <footer>
-    <p><span class="dot"></span>Refresh to check the latest files</p>
+    <p><span class="dot"></span>Refresh the page to check the latest files</p>
     <p>
       <a href="https://github.com/Flare26/LivePosters-Pandorum" target="_blank" rel="noopener">Repo</a>
       <a href="https://github.com/Flare26/LivePosters-Pandorum/actions" target="_blank" rel="noopener">Deployments</a>
@@ -607,9 +625,9 @@
   const DATA_BASE = IS_SERVED_LOCALLY ? new URL('.', location.href).href.replace(/\/$/, '') : LIVE_BASE;
 
   const SLOTS = 20;                      // poster1.png .. poster20.png
-  const SPOTS_CAVE = 7, SPOTS_CLEARING = 8;
-  const WORLD_SPOTS = SPOTS_CAVE + SPOTS_CLEARING;
-  const FRAME_W = 2.00, FRAME_H = 2.96;  // metres, measured from the poster quad in the scene
+  const FRAMES_CAVE = 7, FRAMES_CLEARING = 8;
+  const WORLD_FRAMES = FRAMES_CAVE + FRAMES_CLEARING;
+  const FRAME_W = 2.00, FRAME_H = 2.96;  // meters, measured from the poster quad in the scene
   const ASPECT = FRAME_W / FRAME_H;      // width / height
   const MB = 1024 * 1024;
 
@@ -628,10 +646,19 @@
     minHeight: 768,          // below this, posters look soft up close
   };
   const SIZES = [
-    { name: 'Light',           h: 768,  note: 'busy events, many Quest players' },
+    { name: 'Small',           h: 768,  note: 'for busy events or many Quest players' },
     { name: 'Recommended',     h: 1024, note: 'sharp from normal viewing distance', recommended: true },
-    { name: 'Sharp',           h: 1280, note: 'only if people stand right at the poster' },
+    { name: 'Large',           h: 1280, note: 'only worth it if people stand very close' },
     { name: 'Largest allowed', h: 2048, note: 'VRChat limit; avoid', maxOnly: true },
+  ];
+  // In-world preview: a render of frame 8 in the clearing with no poster in it. The edges are
+  // fractions of that picture. "glow" is the Emission value on the world's poster material.
+  const SCENE = { src: 'assets/in-world.jpg', left: 0.2302, top: 0.2158, right: 0.7698, bottom: 0.8567, glow: 1.5 };
+  const FITS = [                         // the first one is selected by default
+    { value: 'stretch',       name: 'Stretch to fill', note: 'What the world does by itself. Everything shows, but the shape is distorted.' },
+    { value: 'contain-blur',  name: 'Blurred bars',    note: 'Whole image, not distorted. The gaps are filled with a blurred copy.' },
+    { value: 'contain-black', name: 'Black bars',      note: 'Whole image, not distorted. The gaps are black.' },
+    { value: 'cover',         name: 'Crop to fill',    note: 'Not distorted and no bars, but whatever doesn\'t fit is cut off.' },
   ];
   // ──────────────────────────────────────────────────────────────────────────
 
@@ -650,7 +677,7 @@
     const diff = ASPECT / (w / h) - 1;       // >0: shown wider than drawn
     if (Math.abs(diff) <= LIMIT.shapeTolerance) return { ok: true, text: 'Matches frame' };
     const pct = Math.round(Math.abs(diff) * 100);
-    return { ok: false, text: diff > 0 ? `Shown ${pct}% wider` : `Shown ${pct}% narrower` };
+    return { ok: false, text: diff > 0 ? `Looks ${pct}% wider` : `Looks ${pct}% narrower` };
   }
 
   function sniffFormat(b) {
@@ -687,7 +714,7 @@
   function evaluate(p) {
     const issues = [];
     const add = (level, text, fix) => issues.push({ level, text, fix });
-    if (p.missing) { add('fail', p.missingText, `Add LivePosters/poster${p.slot}.png, or lower postercount.txt.`); return issues; }
+    if (p.missing) { add('fail', p.missingText, `Add LivePosters/poster${p.slot}.png, or lower the number in postercount.txt.`); return issues; }
     if (p.error) { add('fail', 'Couldn\'t download the file.', p.error); return issues; }
     if (p.undecodable) { add('fail', 'Not a readable image.', 'Re-export it as a PNG.'); return issues; }
 
@@ -696,13 +723,13 @@
     if (tooBig) add('fail', `${w}×${h} is over VRChat's 2048 px limit. It won't load.`, `Resize to ${REC_W}×${REC_H}.`);
     if (bytes > LIMIT.maxBytes) add('fail', `File is ${fmtFile(bytes)}, over VRChat's 32 MB limit. It won't load.`, `Resize to ${REC_W}×${REC_H}.`);
     const shape = shapeInfo(w, h);
-    if (!shape.ok) add('warn', `Wrong shape: ${shape.text.toLowerCase()} than drawn.`, `Make it 1 : 1.48, e.g. ${REC_W}×${REC_H}. The resize tool can add edges or crop.`);
+    if (!shape.ok) add('warn', `Wrong shape: ${shape.text.toLowerCase()} in the world.`, `Make it 1 : 1.48, e.g. ${REC_W}×${REC_H}. The resize tool can fill the gaps or crop it.`);
     const v = vram(w, h);
     if (!tooBig && v > BUDGET.posterVram) add('warn', `Uses ${fmtMB(v)} of VRAM per player.`, `At ${REC_W}×${REC_H} it would use ${fmtMB(vram(REC_W, REC_H))}.`);
     if (bytes > BUDGET.fileWarn && bytes <= LIMIT.maxBytes) add('warn', `Large download: ${fmtFile(bytes)} per player per visit.`, 'Aim for under 1 MB: resize it, then run it through Squoosh.');
-    if (p.transparent) add('warn', 'Has see-through areas.', 'The poster shader ignores transparency, so hidden colours show. Flatten onto a background.');
+    if (p.transparent) add('warn', 'Has see-through areas.', 'The world ignores transparency, so hidden colors show through. Add a solid background.');
     if (h < BUDGET.minHeight) add('note', `Only ${h} px tall; may look soft up close.`, `${REC_H} px tall is the recommended size.`);
-    if (p.format.type !== 'PNG') add('note', `This is ${p.format.type} data with a .png name.`, 'Save it as a real PNG to be safe.');
+    if (p.format.type !== 'PNG') add('note', `This is really a ${p.format.type} file named .png.`, 'Save it as a real PNG to be safe.');
     return issues;
   }
   const worst = issues => issues.some(i => i.level === 'fail') ? 'fail' : issues.some(i => i.level === 'warn') ? 'warn' : 'ok';
@@ -725,7 +752,7 @@
         return { slot, blob, ...(await inspectBlob(blob)) };
       } catch (e) { return { slot, error: e.message || String(e) }; }
     }));
-    return { count, posters, label: IS_SERVED_LOCALLY ? `Files served from ${DATA_BASE}` : 'What players get right now.' };
+    return { count, posters, label: IS_SERVED_LOCALLY ? `Files served from ${DATA_BASE}` : 'The files players are getting now.' };
   }
 
   function parseCount(text) {
@@ -817,7 +844,7 @@
     }
     const issues = shown ? p.issues : p.issues.filter(i => i.level !== 'note' && !p.missing);
     const list = issues.length ? `<ul class="issues">${issues.map(i => `<li class="${i.level}"><b>${esc(i.text)}</b><span class="fix">${esc(i.fix)}</span></li>`).join('')}</ul>` : '';
-    const notShown = shown ? '' : `<div class="small muted">Not downloaded by the world: <code>postercount.txt</code> is ${countValue ?? '—'}.</div>`;
+    const notShown = shown ? '' : `<div class="small muted">Not shown in the world: <code>postercount.txt</code> is ${countValue ?? '—'}.</div>`;
 
     card.innerHTML = `
       <div class="chip-row"><span class="chip">POSTER ${String(p.slot).padStart(2, '0')}</span>${shown ? `<span class="chip ${p.level}">${status}</span>` : '<span class="chip">Not shown</span>'}</div>
@@ -867,13 +894,13 @@
     const failing = shown.filter(p => p.level === 'fail'), warning = shown.filter(p => p.level === 'warn');
     const banners = [];
     if (result.local) banners.push(['note', `You're looking at <b>your files</b>, not the live site. ${result.countFromLive ? 'Choose the whole repo folder to include <code>postercount.txt</code>.' : ''}`]);
-    if (count.error) banners.push(['fail', `<code>postercount.txt</code> couldn't be read (${esc(count.error)}). The world shows no posters until it holds a number from 1 to ${SLOTS}.`]);
+    if (count.error) banners.push(['fail', `<code>postercount.txt</code> couldn't be read (${esc(count.error)}). The world shows no posters until the file contains a number from 1 to ${SLOTS}.`]);
     else if (count.value === 0) banners.push(['fail', `<code>postercount.txt</code> is 0, so the world shows no posters. Set it to the number of posters to show (1–${SLOTS}).`]);
-    else if (count.value > SLOTS) banners.push(['warn', `<code>postercount.txt</code> is ${count.value}, but the world only has ${SLOTS} poster slots. It uses the first ${SLOTS}.`]);
+    else if (count.value > SLOTS) banners.push(['warn', `<code>postercount.txt</code> is ${count.value}, but the world supports at most ${SLOTS} posters. It shows posters 1 to ${SLOTS}.`]);
     if (failing.length) banners.push(['fail', `${plural(failing.length, 'shown poster')} won't load in VRChat: ${failing.map(p => p.slot).join(', ')}.`]);
-    if (warning.length) banners.push(['warn', `${plural(warning.length, 'shown poster')} load but need fixing: ${warning.map(p => p.slot).join(', ')}. The <a href="#resize">resize tool</a> can fix them all at once.`]);
-    if (shownN > 0 && !failing.length && !warning.length) banners.push(['ok', `All ${shownN} shown posters pass.${result.local ? ' Ready to commit and push.' : ''}`]);
-    if (shownN > 0 && shownN < WORLD_SPOTS) banners.push(['note', `${plural(shownN, 'poster')} for ${WORLD_SPOTS} spots: posters repeat to fill them. Repeats share memory, so they cost nothing extra.`]);
+    if (warning.length) banners.push(['warn', `${plural(warning.length, 'shown poster')} ${warning.length === 1 ? 'loads but needs' : 'load but need'} fixing: ${warning.map(p => p.slot).join(', ')}. The <a href="#resize">resize tool</a> can fix most problems.`]);
+    if (shownN > 0 && !failing.length && !warning.length) banners.push(['ok', `${shownN === 1 ? 'The shown poster passes.' : `All ${shownN} shown posters pass.`}${result.local ? ' Ready to commit and push.' : ''}`]);
+    if (shownN > 0 && shownN < WORLD_FRAMES) banners.push(['note', `${plural(shownN, 'poster')} for ${WORLD_FRAMES} frames, so ${shownN === 1 ? 'it repeats' : 'some repeat'}. Repeats don't use extra memory.`]);
     $('banners').innerHTML = banners.map(([l, h]) => `<div class="banner ${l}">${h}</div>`).join('');
 
     // Tiles
@@ -888,12 +915,12 @@
       tile('Posters shown', count.value != null ? `${shownN}<small> / ${SLOTS}</small>` : '—',
         count.error ? 'postercount.txt unreadable' : `postercount.txt = ${esc(count.raw)}${result.countFromLive ? ' (live)' : ''}`, cLevel),
       tile('VRAM per player', shownN ? fmtMB(totalVram) : '—',
-        shownN ? `Budget ${fmtMB(BUDGET.totalVramWarn)}. At ${REC_W}×${REC_H}: ${fmtMB(shownN * vram(REC_W, REC_H))}` : none,
+        shownN ? `Budget ${fmtMB(BUDGET.totalVramWarn)}. All at ${REC_W}×${REC_H} would be ${fmtMB(shownN * vram(REC_W, REC_H))}` : none,
         shownN ? vLevel : '', shownN ? { value: totalVram, max: BUDGET.totalVramFail, mark: BUDGET.totalVramWarn } : null),
       tile('Download per visit', shownN ? fmtFile(totalBytes) : '—', shownN ? `Aim for under ${fmtMB(shownN * BUDGET.fileWarn)} (1 MB each)` : none, shownN ? dLevel : ''),
       tile('Time to load all', shownN ? `~${fmtTime(shownN * LIMIT.secondsPerImage)}` : '—', 'VRChat loads 1 image every 5 s, in random order'),
       tile('Posters to fix', shownN ? String(failing.length + warning.length) : '—',
-        shownN ? `${failing.length} won't load, ${warning.length} need fixing` : none,
+        shownN ? `Won't load: ${failing.length}. Other problems: ${warning.length}` : none,
         shownN ? (failing.length ? 'fail' : warning.length ? 'warn' : 'ok') : ''),
     ].join('');
 
@@ -907,16 +934,16 @@
     const rows = SIZES.map(s => {
       const w = widthFor(s.h), v = vram(w, s.h);
       return `<tr class="${s.recommended ? 'recommended' : ''}"><td>${s.name}<br><small class="muted">${s.note}</small></td>
-        <td class="num">${w} × ${s.h}</td><td class="num">${fmtMB(v)}</td><td class="num">${fmtMB(v * WORLD_SPOTS)}</td><td class="num">${fmtMB(v * SLOTS)}</td></tr>`;
+        <td class="num">${w} × ${s.h}</td><td class="num">${fmtMB(v)}</td><td class="num">${fmtMB(v * WORLD_FRAMES)}</td><td class="num">${fmtMB(v * SLOTS)}</td></tr>`;
     });
     const cv = vram(1080, 1920);
     rows.push(`<tr class="current"><td>Phone-size 9:16<br><small>common export, and the wrong shape</small></td>
-      <td class="num">1080 × 1920</td><td class="num">${fmtMB(cv)}</td><td class="num">${fmtMB(cv * WORLD_SPOTS)}</td><td class="num">${fmtMB(cv * SLOTS)}</td></tr>`);
+      <td class="num">1080 × 1920</td><td class="num">${fmtMB(cv)}</td><td class="num">${fmtMB(cv * WORLD_FRAMES)}</td><td class="num">${fmtMB(cv * SLOTS)}</td></tr>`);
     document.querySelector('#size-table tbody').innerHTML = rows.join('');
     $('budget-text').textContent = fmtMB(BUDGET.totalVramWarn);
     const spots = (n, start) => Array.from({ length: n }, (_, i) => `<div class="spot">${start + i}</div>`).join('');
-    $('spots-cave').innerHTML = spots(SPOTS_CAVE, 1);
-    $('spots-clearing').innerHTML = spots(SPOTS_CLEARING, SPOTS_CAVE + 1);
+    $('spots-cave').innerHTML = spots(FRAMES_CAVE, 1);
+    $('spots-clearing').innerHTML = spots(FRAMES_CLEARING, FRAMES_CAVE + 1);
   }
 
   async function loadLastPush() {
@@ -931,18 +958,103 @@
   }
 
   // ── Resize tool ───────────────────────────────────────────────────────────
-  const tool = { bmp: null, srcBytes: 0, outUrl: null, renderId: 0 };
+  const tool = { bmp: null, sample: null, poster: null, view: 'world', srcBytes: 0, outUrl: null, renderId: 0 };
+  const sceneImg = new Image();
+
+  // What the poster material does to each color value: brighten by "glow" in linear light.
+  const GLOW_LUT = Array.from({ length: 256 }, (_, v) => {
+    const c = v / 255;
+    const lin = Math.min(1, SCENE.glow * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return Math.round(255 * (lin <= 0.0031308 ? lin * 12.92 : 1.055 * lin ** (1 / 2.4) - 0.055));
+  });
+
+  // A square test picture, so the fit options can be compared before choosing an image.
+  function makeSample() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1000;
+    const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 1000, 1000);
+    bg.addColorStop(0, '#0b5d8a'); bg.addColorStop(1, '#4a1d8f');
+    g.fillStyle = bg; g.fillRect(0, 0, 1000, 1000);
+    g.strokeStyle = '#00d4ff'; g.lineWidth = 24; g.strokeRect(30, 30, 940, 940);
+    g.strokeStyle = '#fff'; g.lineWidth = 30; g.beginPath(); g.arc(500, 500, 270, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 100px sans-serif'; g.fillText('SAMPLE', 500, 500);
+    g.font = 'bold 60px sans-serif';
+    g.fillText('TOP', 500, 120); g.fillText('BOTTOM', 500, 880);
+    g.textAlign = 'left'; g.fillText('LEFT', 65, 500);
+    g.textAlign = 'right'; g.fillText('RIGHT', 935, 500);
+    return c;
+  }
+
+  // One line saying what a fit does to this particular image.
+  function fitEffect(src, fit) {
+    const shape = shapeInfo(src.width, src.height);
+    if (shape.ok) return { text: 'Already fits, no change' };
+    const r = src.width / src.height / ASPECT;      // >1: image is wider than the frame
+    const pct = x => Math.round(x * 100);
+    if (fit === 'stretch') return { text: shape.text, warn: true };
+    if (fit === 'cover') return { text: r > 1 ? `Cuts off ${pct(1 - 1 / r)}% of the width` : `Cuts off ${pct(1 - r)}% of the height`, warn: true };
+    return { text: r > 1 ? `Bars top and bottom, ${pct(1 - 1 / r)}% of the height` : `Bars on the sides, ${pct(1 - r)}% of the width` };
+  }
+
+  function drawFitCards(src, settings) {
+    document.querySelectorAll('.fit-card').forEach(card => {
+      const fit = card.querySelector('input').value;
+      const out = composePoster(src, { targetH: 296, fit, gravity: settings.gravity });
+      const c = card.querySelector('canvas');
+      c.width = out.W; c.height = out.H;
+      c.getContext('2d').drawImage(out.canvas, 0, 0);
+      const effect = fitEffect(src, fit), em = card.querySelector('em');
+      em.textContent = effect.text;
+      em.className = effect.warn ? 'warn' : '';
+      card.classList.toggle('active', fit === settings.fit);
+    });
+  }
+
+  function drawPreview() {
+    const poster = tool.poster, view = $('preview');
+    if (!poster) return;
+    const inWorld = tool.view === 'world' && sceneImg.naturalWidth > 0;
+    view.parentElement.classList.toggle('world', inWorld);
+    view.width = inWorld ? sceneImg.naturalWidth : poster.width;
+    view.height = inWorld ? sceneImg.naturalHeight : poster.height;
+    const g = view.getContext('2d');
+    if (!inWorld) {
+      g.drawImage(poster, 0, 0);
+    } else {
+      g.drawImage(sceneImg, 0, 0);
+      const x = Math.round(SCENE.left * view.width), y = Math.round(SCENE.top * view.height);
+      const w = Math.round(SCENE.right * view.width) - x, h = Math.round(SCENE.bottom * view.height) - y;
+      const lit = document.createElement('canvas');
+      lit.width = w; lit.height = h;
+      const lg = lit.getContext('2d', { willReadFrequently: true });
+      drawHQ(lg, poster, 0, 0, poster.width, poster.height, 0, 0, w, h);
+      const data = lg.getImageData(0, 0, w, h), d = data.data;
+      for (let i = 0; i < d.length; i += 4) { d[i] = GLOW_LUT[d[i]]; d[i + 1] = GLOW_LUT[d[i + 1]]; d[i + 2] = GLOW_LUT[d[i + 2]]; }
+      lg.putImageData(data, 0, 0);
+      g.save();                                      // soft bloom around the poster
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22; g.filter = 'blur(18px)';
+      g.drawImage(lit, x, y);
+      g.restore();
+      g.drawImage(lit, x, y);
+    }
+    $('preview-note').textContent = (tool.bmp ? '' : 'Showing a sample image. Choose yours to preview it. ') +
+      (inWorld ? `A frame in the clearing. Posters show about ${SCENE.glow}× brighter in the world, so very light colors turn white.`
+               : 'The poster file as it will be saved.');
+  }
 
   function buildToolOptions() {
     $('size-options').innerHTML = SIZES.filter(s => !s.maxOnly).map(s => {
       const w = widthFor(s.h);
       return `<label><input type="radio" name="size" value="${s.h}" ${s.recommended ? 'checked' : ''}><span>${s.name}: ${w} × ${s.h} <small>(${fmtMB(vram(w, s.h))})</small></span></label>`;
     }).join('');
+    $('fit-options').innerHTML = FITS.map((f, i) => `<label class="fit-card"><input type="radio" name="fit" value="${f.value}" ${i === 0 ? 'checked' : ''}><canvas></canvas><b>${f.name}</b><small>${f.note}</small><em></em></label>`).join('');
     $('slot').innerHTML = Array.from({ length: SLOTS }, (_, i) => `<option value="${i + 1}">poster${i + 1}.png</option>`).join('');
   }
   const toolSettings = () => ({
     targetH: parseInt(document.querySelector('input[name=size]:checked').value, 10),
-    fit: $('fit').value,
+    fit: document.querySelector('input[name=fit]:checked').value,
     gravity: $('gravity').value,
   });
 
@@ -1008,15 +1120,17 @@
 
   async function renderTool() {
     const id = ++tool.renderId;
-    $('gravity-field').hidden = $('fit').value !== 'cover';
-    if (!tool.bmp) return;
     const settings = toolSettings();
-    const out = composePoster(tool.bmp, settings);
+    const src = tool.bmp || tool.sample;
+    $('gravity-field').hidden = settings.fit !== 'cover' || shapeInfo(src.width, src.height).ok || src.width / src.height > ASPECT;
+    drawFitCards(src, settings);
+    const out = composePoster(src, settings);
+    tool.poster = out.canvas;
+    drawPreview();
+    if (!tool.bmp) return;
     const blob = await toPng(out.canvas);
     if (id !== tool.renderId) return;
 
-    $('preview').innerHTML = '';
-    $('preview').appendChild(out.canvas);
     if (tool.outUrl) URL.revokeObjectURL(tool.outUrl);
     tool.outUrl = URL.createObjectURL(blob);
     const slot = $('slot').value, dl = $('download');
@@ -1033,10 +1147,11 @@
     $('cmp-src-file').textContent = tool.srcBytes ? fmtFile(tool.srcBytes) : '—';
     $('cmp-out-file').textContent = fmtFile(blob.size);
     $('cmp-src-shape').textContent = shapeInfo(b.width, b.height).text;
-    $('cmp-out-shape').textContent = 'Matches frame';
+    $('cmp-out-shape').textContent = out.usedFit === 'stretch' ? shapeInfo(b.width, b.height).text : 'Matches frame';
 
     const msgs = [];
     if (out.usedFit === 'stretch' && settings.fit !== 'stretch') msgs.push('Already the right shape, so it was only resized.');
+    if (settings.fit === 'stretch' && !shapeInfo(b.width, b.height).ok) msgs.push('Stretched: in the world it looks the same as the original would, just resized.');
     if (out.limited) msgs.push(`The original is smaller than ${widthFor(settings.targetH)} × ${settings.targetH}, so it was kept at ${out.W} × ${out.H}. Enlarging adds memory without adding detail.`);
     if (blob.size > BUDGET.fileWarn) msgs.push('The file is over 1 MB. Run it through <a href="https://squoosh.app" target="_blank" rel="noopener">Squoosh</a> to shrink it without changing the pixel size.');
     msgs.push(`Save it into <code>LivePosters/</code> in the repo folder as <code>poster${slot}.png</code>, then commit and push.`);
@@ -1090,7 +1205,14 @@
     ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); drop.classList.add('over'); }));
     ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
     drop.addEventListener('drop', e => { e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) loadIntoTool(f, f.name); });
-    ['fit', 'gravity', 'slot'].forEach(id => $(id).addEventListener('change', renderTool));
+    ['fit-options', 'gravity', 'slot'].forEach(id => $(id).addEventListener('change', renderTool));
+    $('view-options').addEventListener('click', e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      tool.view = button.dataset.view;
+      $('view-options').querySelectorAll('button').forEach(b => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed', String(b === button)); });
+      drawPreview();
+    });
     $('size-options').addEventListener('change', renderTool);
     $('batch-btn').addEventListener('click', batchResize);
 
@@ -1147,6 +1269,11 @@
     renderStatic();
     buildToolOptions();
     wire();
+    tool.sample = makeSample();
+    sceneImg.onload = drawPreview;
+    sceneImg.onerror = () => { $('view-options').hidden = true; };
+    sceneImg.src = SCENE.src;
+    renderTool();
     loadLastPush();
     $('tiles').innerHTML = '<div class="tile"><div class="tile-label">Checking posters…</div></div>';
     live = await loadLive();
